@@ -56,6 +56,7 @@ export interface OrderItem {
   unit_price: number
   qty: number
   subtotal: number
+  serving?: string | null
 }
 
 export interface OrderDetail {

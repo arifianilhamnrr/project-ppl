@@ -9,7 +9,7 @@ interface PosProps {
   menu: MenuItem[]
   order: OrderDetail | null
   busy: boolean
-  onAdd: (menuId: number) => void
+  onAdd: (menuId: number, serving?: string | null) => void
   onChangeQty: (menuId: number, qty: number) => void
   onRemove: (menuId: number) => void
   onCheckout: () => void
@@ -38,6 +38,7 @@ function CartBody({ order, busy, onChangeQty, onRemove, onCheckout }: CartBodyPr
           <div className="cart-line" key={item.menu_id}>
             <div className="cart-line-top">
               <strong>{item.name}</strong>
+              {item.serving ? <span className="muted">({item.serving})</span> : null}
               <button
                 type="button"
                 className="icon-button subtle"
@@ -78,6 +79,7 @@ export function Pos({
   const [selectedCategory, setSelectedCategory] = useState<number | 'all'>('all')
   const [search, setSearch] = useState('')
   const [cartOpen, setCartOpen] = useState(false)
+  const [serving, setServing] = useState<'Panas' | 'Dingin'>('Dingin')
 
   const visibleMenu = useMemo(() => menu.filter((item) => {
     if (!item.available) return false
@@ -98,6 +100,20 @@ export function Pos({
         <div className="pos-left">
           <div className="pos-tools">
             <SearchInput value={search} onChange={setSearch} placeholder="Cari menu" />
+            <div className="serving-toggle" aria-label="Pilihan penyajian minuman">
+              <span className="muted">Penyajian minuman</span>
+              {(['Panas', 'Dingin'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={`chip${serving === option ? ' is-active' : ''}`}
+                  aria-pressed={serving === option}
+                  onClick={() => setServing(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
             <div className="category-tabs" role="tablist" aria-label="Kategori menu">
               <button
                 type="button"
@@ -138,7 +154,7 @@ export function Pos({
                   <button
                     type="button"
                     className="add-button"
-                    onClick={() => onAdd(item.id)}
+                    onClick={() => onAdd(item.id, item.category_name === 'Minuman' ? serving : null)}
                     disabled={busy}
                     aria-label={`Tambah ${item.name}`}
                   >

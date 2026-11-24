@@ -139,6 +139,8 @@ pub struct OrderItem {
     pub unit_price: i64,
     pub qty: i64,
     pub subtotal: i64,
+    /// Pilihan penyajian minuman: "Panas" atau "Dingin". None untuk menu bukan minuman.
+    pub serving: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

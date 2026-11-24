@@ -66,7 +66,7 @@ cargo test                                        # 12 unit + 12 acceptance
 cd apps/tauri && node scripts/test-api.mjs        # 7 skenario UI fallback
 cd apps/tauri && npm run build                    # verifikasi tsc + vite
 ```
-Hasil laporan final: 20 test case, 45 skenario, semuanya **Pass** (skenario build iOS via CLI tidak dimasukkan sesuai permintaan).
+Hasil laporan final: 22 test case, 41 skenario, semuanya **Pass**. Termasuk 6 test case dari dokumen lama (pemesanan menu, validasi jumlah, penyajian minuman Panas/Dingin, perhitungan total, pembayaran tunai).
 
 ## Rencana platform
 

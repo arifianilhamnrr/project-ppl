@@ -247,6 +247,26 @@ code, pre { font-family: var(--font-mono); }
 .chip-accent { background: #fbe9e2; color: var(--accent); }
 .chip-soft { background: var(--mint); color: var(--brand-2); }
 
+.serving-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+.serving-toggle button.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.serving-toggle button.chip.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--line);

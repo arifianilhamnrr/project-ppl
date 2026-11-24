@@ -35,6 +35,9 @@ impl super::Pos {
 
         for item in &detail.items {
             line(&mut out, &item.name);
+            if let Some(serving) = &item.serving {
+                line(&mut out, &format!("  Penyajian: {serving}"));
+            }
             line(
                 &mut out,
                 &format!(

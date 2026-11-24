@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     unit_price    INTEGER NOT NULL,
     qty           INTEGER NOT NULL,
     subtotal      INTEGER NOT NULL,
+    serving       TEXT,
     UNIQUE (order_id, menu_id)
 );
 
@@ -85,6 +86,7 @@ const SEED_MENU: &[(&str, i64, &str, i64, bool)] = &[
     ("Es Teh Manis", 4, "MN-002", 3000, true),
     // "Sate Ati Ampela (habis)" from the mockup: seeded as unavailable.
     ("Sate Ati Ampela", 2, "ST-003", 2500, false),
+    ("Kopi Susu", 4, "MN-003", 8000, true),
 ];
 
 pub(crate) fn open_connection(path: &Path) -> Result<Connection> {
@@ -96,6 +98,14 @@ pub(crate) fn open_connection(path: &Path) -> Result<Connection> {
     conn.busy_timeout(std::time::Duration::from_secs(5))?;
     conn.execute_batch("PRAGMA foreign_keys = ON;")?;
     conn.execute_batch(SCHEMA)?;
+    // Migrasi untuk database yang dibuat sebelum kolom `serving` ada.
+    let columns = conn
+        .prepare("PRAGMA table_info(order_items)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if !columns.iter().any(|c| c == "serving") {
+        conn.execute_batch("ALTER TABLE order_items ADD COLUMN serving TEXT;")?;
+    }
     seed(&conn)?;
     Ok(conn)
 }

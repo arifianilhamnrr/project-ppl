@@ -90,11 +90,12 @@ fn tc02_automatic_seed() {
     assert_eq!(pos.list_users("owner").unwrap().len(), 2);
     assert_eq!(pos.list_categories().unwrap().len(), 4);
     let menu = pos.list_menu().unwrap();
-    assert_eq!(menu.len(), 9);
+    assert_eq!(menu.len(), 10);
     assert_eq!(menu[0].price, 8000);
     assert_eq!(menu[0].code, "NB-001");
     assert!(!menu[8].available);
-    ok("TC-02", "seed otomatis: 2 user, 4 kategori, 9 menu sesuai mockup (Sate Ati Ampela habis)");
+    assert_eq!(menu[9].name, "Kopi Susu");
+    ok("TC-02", "seed otomatis: 2 user, 4 kategori, 10 menu (Sate Ati Ampela habis, Kopi Susu tersedia)");
 }
 
 #[test]
@@ -314,7 +315,41 @@ fn tc12_backup_restore() {
     assert_eq!(pos.list_transactions("owner", 10).unwrap().len(), 1);
     pos.restore_db(&backup).unwrap();
     assert!(pos.list_transactions("owner", 10).unwrap().is_empty());
-    assert_eq!(pos.list_menu().unwrap().len(), 9);
+    assert_eq!(pos.list_menu().unwrap().len(), 10);
     assert!(matches!(pos.restore_db(&s.path("tidak-ada.db")), Err(Error::NotFound(_))));
     ok("TC-12", "backup DB → transaksi ditambahkan → restore → transaksi hilang & menu utuh; file tidak ada ditolak");
+}
+
+#[test]
+fn serving_option_for_drinks() {
+    let s = Sandbox::new();
+    let pos = s.db();
+    let kopi = pos
+        .list_menu()
+        .unwrap()
+        .iter()
+        .find(|m| m.name == "Kopi Susu")
+        .unwrap()
+        .id;
+
+    let id = order(&pos);
+    let detail = pos
+        .add_item_with_serving(id, kopi, 1, Some("dingin"))
+        .unwrap();
+    assert_eq!(detail.items[0].serving.as_deref(), Some("Dingin"));
+    assert_eq!(detail.total, 8_000);
+
+    assert!(matches!(
+        pos.add_item_with_serving(id, kopi, 1, Some("hangat")),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        pos.add_item_with_serving(id, 1, 1, Some("Panas")),
+        Err(Error::InvalidInput(_))
+    ));
+
+    let t = pos.pay(id, "tunai", None, Some(20_000)).unwrap();
+    let bytes = pos.receipt_bytes(t.id).unwrap();
+    assert!(String::from_utf8_lossy(&bytes).contains("Penyajian: Dingin"));
+    ok("TC-SERV", "minuman Kopi Susu dengan penyajian Dingin tersimpan & tampil di struk; 'hangat' dan penyajian pada non-minuman ditolak");
 }

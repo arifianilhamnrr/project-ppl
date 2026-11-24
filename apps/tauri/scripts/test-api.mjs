@@ -24,10 +24,10 @@ assert.equal(owner.role, 'owner')
 assert.equal(kasir.role, 'kasir')
 await rejects(() => api.login('owner', 'salah'))
 const menus = await api.listMenu()
-assert.equal(menus.length, 9)
+assert.equal(menus.length, 10)
 assert.equal(menus[0].code, 'NB-001')
 assert.equal((await api.listCategories()).length, 4)
-ok('TC-13', 'fallback browser aktif; login owner/kasir & seed 9 menu/4 kategori sesuai Rust; password salah ditolak')
+ok('TC-13', 'login owner/kasir & seed 10 menu/4 kategori sesuai Rust; password salah ditolak')
 
 // TC-14 — role enforcement di UI fallback
 await rejects(() => api.listUsers('kasir'))
@@ -79,6 +79,16 @@ assert.equal(mine.length, 2)
 const reportKasir = await api.dailyReport('kasir', today)
 assert.equal(reportKasir.omzet, 23000)
 ok('TC-18', `rekap owner 2 transaksi / omzet Rp23.000; riwayat & rekap kasir hanya transaksi kasir (${today})`)
+
+// TC-SERV — pilihan penyajian minuman
+const kopi = menus.find((item) => item.name === 'Kopi Susu')
+assert.ok(kopi, 'Kopi Susu harus ada di seed')
+const serveOrder = await api.createOrder(2)
+const withServing = await api.addItemWithServing(serveOrder.id, kopi.id, 1, 'dingin')
+assert.equal(withServing.items[0].serving, 'Dingin')
+await rejects(() => api.addItemWithServing(serveOrder.id, 1, 1, 'Panas'))
+await rejects(() => api.addItemWithServing(serveOrder.id, kopi.id, 1, 'hangat'))
+ok('TC-SERV', 'minuman Kopi Susu tersimpan dengan penyajian Dingin; non-minuman & nilai selain Panas/Dingin ditolak')
 
 // TC-19 — backup/restore
 await api.backupDb('backup-uji')

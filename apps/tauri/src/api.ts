@@ -102,11 +102,12 @@ function seedState(): FallbackState {
       { id: 7, category_id: 4, category_name: 'Minuman', name: 'Wedang Jahe Susu', code: 'MN-001', price: 5000, available: true },
       { id: 8, category_id: 4, category_name: 'Minuman', name: 'Es Teh Manis', code: 'MN-002', price: 3000, available: true },
       { id:9, category_id: 2, category_name: 'Sate', name: 'Sate Ati Ampela', code: 'ST-003', price: 2500, available: false },
+      { id: 10, category_id: 4, category_name: 'Minuman', name: 'Kopi Susu', code: 'MN-003', price: 8000, available: true },
     ],
     orders: {},
     next_order_id: 1,
     next_user_id: 3,
-    next_menu_id: 10,
+    next_menu_id: 11,
     next_transaction_id: 1,
     transactions: [],
     transaction_items: {},
@@ -410,6 +411,46 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       return copy(order.detail) as T
     }
 
+    case 'add_item_with_serving': {
+      const orderId = asNumber(args.order_id ?? args.orderId, 'ID pesanan')
+      const menuId = asNumber(args.menu_id ?? args.menuId, 'ID menu')
+      const qty = asNumber(args.qty, 'Jumlah')
+      const rawServing = args.serving == null ? null : String(args.serving).trim()
+      let serving: string | null = null
+      if (rawServing) {
+        const lower = rawServing.toLowerCase()
+        if (lower !== 'panas' && lower !== 'dingin') fail('Penyajian harus Panas atau Dingin')
+        serving = lower === 'panas' ? 'Panas' : 'Dingin'
+      }
+      if (qty <= 0) fail('Jumlah harus lebih dari 0')
+      const stored = state.orders[String(orderId)]
+      if (!stored) fail('Pesanan tidak ditemukan')
+      if (stored.paid) fail('Pesanan sudah lunas')
+      const menu = state.menus.find((item) => item.id === menuId)
+      if (!menu) fail('Menu tidak ditemukan')
+      if (!menu.available) fail(`${menu.name} sedang habis`)
+      if (serving !== null && menu.category_name !== 'Minuman') {
+        fail('Penyajian hanya untuk minuman')
+      }
+      const items = [...stored.detail.items]
+      const index = items.findIndex((item) => item.menu_id === menuId)
+      if (index >= 0) {
+        const newQty = items[index].qty + qty
+        items[index] = {
+          ...items[index], qty: newQty, subtotal: menu.price * newQty,
+          serving: serving ?? items[index].serving ?? null,
+        }
+      } else {
+        items.push({
+          menu_id: menuId, name: menu.name, category_name: menu.category_name,
+          unit_price: menu.price, qty, subtotal: menu.price * qty, serving,
+        })
+      }
+      stored.detail = recalc({ ...stored.detail, items })
+      persist(state)
+      return copy(stored.detail) as T
+    }
+
     case 'add_item':
     case 'set_item_qty':
     case 'remove_item': {
@@ -660,6 +701,17 @@ export function createOrder(kasirId: number): Promise<OrderDetail> {
 
 export function addItem(orderId: number, menuId: number, qty: number): Promise<OrderDetail> {
   return call<OrderDetail>('add_item', { order_id: orderId, orderId, menu_id: menuId, menuId, qty })
+}
+
+export function addItemWithServing(
+  orderId: number,
+  menuId: number,
+  qty: number,
+  serving: string | null,
+): Promise<OrderDetail> {
+  return call<OrderDetail>('add_item_with_serving', {
+    order_id: orderId, orderId, menu_id: menuId, menuId, qty, serving,
+  })
 }
 
 export function setItemQty(orderId: number, menuId: number, qty: number): Promise<OrderDetail> {

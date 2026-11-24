@@ -30,7 +30,7 @@ pub(crate) const TRANSACTION_SELECT: &str =
 
 fn order_items(conn: &Connection, order_id: i64) -> Result<Vec<OrderItem>> {
     let mut stmt = conn.prepare(
-        "SELECT menu_id, name, category_name, unit_price, qty, subtotal \
+        "SELECT menu_id, name, category_name, unit_price, qty, subtotal, serving \
          FROM order_items WHERE order_id = ?1 ORDER BY id",
     )?;
     let rows = stmt.query_map(params![order_id], |row| {
@@ -41,6 +41,7 @@ fn order_items(conn: &Connection, order_id: i64) -> Result<Vec<OrderItem>> {
             unit_price: row.get(3)?,
             qty: row.get(4)?,
             subtotal: row.get(5)?,
+            serving: row.get(6)?,
         })
     })?;
     rows.collect::<rusqlite::Result<Vec<_>>>()
@@ -129,6 +130,17 @@ impl super::Pos {
     }
 
     pub fn add_item(&self, order_id: i64, menu_id: i64, qty: i64) -> Result<OrderDetail> {
+        self.add_item_with_serving(order_id, menu_id, qty, None)
+    }
+
+    /// Tambah item dengan pilihan penyajian minuman (Panas/Dingin).
+    pub fn add_item_with_serving(
+        &self,
+        order_id: i64,
+        menu_id: i64,
+        qty: i64,
+        serving: Option<&str>,
+    ) -> Result<OrderDetail> {
         let conn = self.lock()?;
         let tx = conn.unchecked_transaction()?;
         require_open_order(&tx, order_id)?;
@@ -143,6 +155,27 @@ impl super::Pos {
                 menu.name
             )));
         }
+        let serving = match serving {
+            Some(value) => {
+                let value = value.trim();
+                if !value.eq_ignore_ascii_case("panas") && !value.eq_ignore_ascii_case("dingin") {
+                    return Err(Error::InvalidInput(
+                        "pilihan penyajian harus Panas atau Dingin".into(),
+                    ));
+                }
+                if !menu.category_name.eq_ignore_ascii_case("Minuman") {
+                    return Err(Error::InvalidInput(
+                        "pilihan penyajian hanya untuk minuman".into(),
+                    ));
+                }
+                Some(if value.eq_ignore_ascii_case("panas") {
+                    "Panas"
+                } else {
+                    "Dingin"
+                })
+            }
+            None => None,
+        };
         let existing: Option<(i64, i64)> = tx
             .query_row(
                 "SELECT id, qty FROM order_items WHERE order_id = ?1 AND menu_id = ?2",
@@ -156,14 +189,15 @@ impl super::Pos {
                     .checked_add(qty)
                     .ok_or_else(|| Error::InvalidInput("qty terlalu besar".into()))?;
                 tx.execute(
-                    "UPDATE order_items SET qty = ?1, subtotal = ?2 WHERE id = ?3",
-                    params![new_qty, money_mul(menu.price, new_qty)?, row_id],
+                    "UPDATE order_items SET qty = ?1, subtotal = ?2, \
+                     serving = COALESCE(?4, serving) WHERE id = ?3",
+                    params![new_qty, money_mul(menu.price, new_qty)?, row_id, serving],
                 )?;
             }
             None => {
                 tx.execute(
                     "INSERT INTO order_items (order_id, menu_id, name, category_name, \
-                     unit_price, qty, subtotal) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                     unit_price, qty, subtotal, serving) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
                     params![
                         order_id,
                         menu.id,
@@ -172,6 +206,7 @@ impl super::Pos {
                         menu.price,
                         qty,
                         money_mul(menu.price, qty)?,
+                        serving,
                     ],
                 )?;
             }

@@ -179,7 +179,7 @@ export default function App() {
     notify('Anda telah keluar', 'info')
   }
 
-  async function addToCart(menuId: number) {
+  async function addToCart(menuId: number, serving?: string | null) {
     if (!auth || !menuId) return
     setBusy(true)
     try {
@@ -188,7 +188,9 @@ export default function App() {
         current = await api.createOrder(auth.id)
         setOrder(current)
       }
-      setOrder(await api.addItem(current.id, menuId, 1))
+      setOrder(serving
+        ? await api.addItemWithServing(current.id, menuId, 1, serving)
+        : await api.addItem(current.id, menuId, 1))
     } catch (error) {
       notify(errorMessage(error), 'error')
     } finally {
