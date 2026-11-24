@@ -103,4 +103,4 @@ assert.equal((await api.listTransactions('owner', 10)).length, 2)
 await rejects(() => api.restoreDb('tidak-ada'))
 ok('TC-19', 'backup → transaksi bertambah → restore kembali ke 2 transaksi; backup tidak ada ditolak')
 
-console.log('UI-FALLBACK | 7/7 skenario lulus')
+console.log('UI-FALLBACK | 8/8 skenario lulus')
