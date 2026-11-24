@@ -16,6 +16,7 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
   const [categoryId, setCategoryId] = useState(initial?.category_id ?? categories[0]?.id ?? 0)
   const [price, setPrice] = useState(initial ? String(initial.price) : '')
   const [available, setAvailable] = useState(initial?.available ?? true)
+  const [servingOptions, setServingOptions] = useState<string[]>(initial?.serving_options ?? [])
   const [photo, setPhoto] = useState<string | null>(null)
   const [error, setError] = useState('')
 
@@ -34,7 +35,13 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
     if (!categoryId) return setError('Pilih kategori terlebih dahulu')
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) return setError('Harga harus lebih dari 0')
     setError('')
-    onSave({ category_id: categoryId, name: name.trim(), price: Math.round(numericPrice), available })
+    onSave({
+      category_id: categoryId,
+      name: name.trim(),
+      price: Math.round(numericPrice),
+      available,
+      serving_options: servingOptions,
+    })
   }
 
   return (
@@ -87,6 +94,26 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
                 <option value="soldout">Habis</option>
               </select>
             </Field>
+            {categories.find((category) => category.id === categoryId)?.name === 'Minuman' ? (
+              <Field label="Pilihan penyajian">
+                <div className="serving-options">
+                  {(['Panas', 'Dingin'] as const).map((option) => (
+                    <label key={option} className="serving-option">
+                      <input
+                        type="checkbox"
+                        checked={servingOptions.includes(option)}
+                        onChange={(event) => setServingOptions((current) =>
+                          event.target.checked
+                            ? Array.from(new Set([...current, option]))
+                            : current.filter((item) => item !== option))}
+                      />
+                      <span>{option}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="help-text muted">Centang penyajian yang boleh dipilih kasir saat memesan menu ini.</p>
+              </Field>
+            ) : null}
           </Card>
 
           <Card className="form-card soft">

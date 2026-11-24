@@ -121,6 +121,8 @@ pub struct MenuItem {
     pub code: String,
     pub price: i64,
     pub available: bool,
+    /// Opsi penyajian yang diaktifkan owner, mis. ["Panas", "Dingin"].
+    pub serving_options: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -129,6 +131,7 @@ pub struct NewMenu {
     pub name: String,
     pub price: i64,
     pub available: bool,
+    pub serving_options: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

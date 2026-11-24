@@ -29,8 +29,9 @@ CREATE TABLE IF NOT EXISTS menu (
     category_id INTEGER NOT NULL,
     name        TEXT NOT NULL,
     code        TEXT NOT NULL,
-    price       INTEGER NOT NULL,
-    available   INTEGER NOT NULL DEFAULT 1
+    price           INTEGER NOT NULL,
+    available       INTEGER NOT NULL DEFAULT 1,
+    serving_options TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -49,8 +50,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     unit_price    INTEGER NOT NULL,
     qty           INTEGER NOT NULL,
     subtotal      INTEGER NOT NULL,
-    serving       TEXT,
-    UNIQUE (order_id, menu_id)
+    serving       TEXT
 );
 
 CREATE TABLE IF NOT EXISTS transactions (
@@ -89,6 +89,14 @@ const SEED_MENU: &[(&str, i64, &str, i64, bool)] = &[
     ("Kopi Susu", 4, "MN-003", 8000, true),
 ];
 
+fn seed_serving_options(name: &str) -> &'static str {
+    if matches!(name, "Kopi Susu" | "Es Teh Manis" | "Wedang Jahe Susu") {
+        r#"["Panas","Dingin"]"#
+    } else {
+        "[]"
+    }
+}
+
 pub(crate) fn open_connection(path: &Path) -> Result<Connection> {
     let conn = if path.as_os_str().is_empty() || path.to_string_lossy() == ":memory:" {
         Connection::open_in_memory()?
@@ -106,8 +114,62 @@ pub(crate) fn open_connection(path: &Path) -> Result<Connection> {
     if !columns.iter().any(|c| c == "serving") {
         conn.execute_batch("ALTER TABLE order_items ADD COLUMN serving TEXT;")?;
     }
+    // DB lama memiliki UNIQUE(order_id, menu_id), yang mencegah dua penyajian
+    // berbeda untuk menu yang sama. Bangun ulang tabel tanpa batasan itu.
+    if has_legacy_unique(&conn)? {
+        conn.execute_batch(
+            "ALTER TABLE order_items RENAME TO order_items_old;
+             CREATE TABLE order_items (
+                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                 order_id      INTEGER NOT NULL,
+                 menu_id       INTEGER NOT NULL,
+                 name          TEXT NOT NULL,
+                 category_name TEXT NOT NULL,
+                 unit_price    INTEGER NOT NULL,
+                 qty           INTEGER NOT NULL,
+                 subtotal      INTEGER NOT NULL,
+                 serving       TEXT
+             );
+             INSERT INTO order_items
+                 (id, order_id, menu_id, name, category_name, unit_price, qty, subtotal, serving)
+             SELECT id, order_id, menu_id, name, category_name, unit_price, qty, subtotal, serving
+             FROM order_items_old;
+             DROP TABLE order_items_old;",
+        )?;
+    }
+    let menu_columns = conn
+        .prepare("PRAGMA table_info(menu)")?
+        .query_map([], |row| row.get::<_, String>(1))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if !menu_columns.iter().any(|c| c == "serving_options") {
+        conn.execute_batch(
+            "ALTER TABLE menu ADD COLUMN serving_options TEXT NOT NULL DEFAULT '[]';",
+        )?;
+    }
     seed(&conn)?;
     Ok(conn)
+}
+
+fn has_legacy_unique(conn: &Connection) -> Result<bool> {
+    let indexes = conn
+        .prepare("PRAGMA index_list(order_items)")?
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(1)?, row.get::<_, bool>(2)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (name, unique) in indexes {
+        if !unique {
+            continue;
+        }
+        let columns = conn
+            .prepare(&format!("PRAGMA index_info('{name}')"))?
+            .query_map([], |row| row.get::<_, String>(2))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if columns == ["order_id", "menu_id"] {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn count(conn: &Connection, table: &str) -> Result<i64> {
@@ -149,10 +211,40 @@ pub(crate) fn seed(conn: &Connection) -> Result<()> {
     if count(conn, "menu")? == 0 {
         for (name, category_id, code, price, available) in SEED_MENU {
             tx.execute(
-                "INSERT INTO menu (category_id, name, code, price, available) \
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                rusqlite::params![category_id, name, code, price, *available as i64],
+                "INSERT INTO menu (category_id, name, code, price, available, serving_options) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                rusqlite::params![
+                    category_id,
+                    name,
+                    code,
+                    price,
+                    *available as i64,
+                    seed_serving_options(name),
+                ],
             )?;
+        }
+    } else {
+        // Tambahkan menu seed baru ke database yang sudah ada (berdasarkan kode).
+        for (name, category_id, code, price, available) in SEED_MENU {
+            let exists: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM menu WHERE code = ?1)",
+                rusqlite::params![code],
+                |row| row.get(0),
+            )?;
+            if !exists {
+                tx.execute(
+                    "INSERT INTO menu (category_id, name, code, price, available, serving_options) \
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    rusqlite::params![
+                        category_id,
+                        name,
+                        code,
+                        price,
+                        *available as i64,
+                        seed_serving_options(name),
+                    ],
+                )?;
+            }
         }
     }
 

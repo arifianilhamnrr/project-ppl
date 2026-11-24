@@ -179,7 +179,7 @@ export default function App() {
     notify('Anda telah keluar', 'info')
   }
 
-  async function addToCart(menuId: number, serving?: string | null) {
+  async function addToCart(menuId: number, serving?: string | null, qty = 1) {
     if (!auth || !menuId) return
     setBusy(true)
     try {
@@ -189,8 +189,8 @@ export default function App() {
         setOrder(current)
       }
       setOrder(serving
-        ? await api.addItemWithServing(current.id, menuId, 1, serving)
-        : await api.addItem(current.id, menuId, 1))
+        ? await api.addItemWithServing(current.id, menuId, qty, serving)
+        : await api.addItem(current.id, menuId, qty))
     } catch (error) {
       notify(errorMessage(error), 'error')
     } finally {
@@ -198,13 +198,17 @@ export default function App() {
     }
   }
 
-  async function changeQty(menuId: number, qty: number) {
+  async function changeQty(menuId: number, qty: number, serving?: string | null) {
     if (!order) return
     setBusy(true)
     try {
       const updated = qty <= 0
-        ? await api.removeItem(order.id, menuId)
-        : await api.setItemQty(order.id, menuId, qty)
+        ? (serving
+          ? await api.removeItemWithServing(order.id, menuId, serving)
+          : await api.removeItem(order.id, menuId))
+        : (serving
+          ? await api.setItemQtyWithServing(order.id, menuId, serving, qty)
+          : await api.setItemQty(order.id, menuId, qty))
       setOrder(updated)
     } catch (error) {
       notify(errorMessage(error), 'error')
@@ -213,11 +217,13 @@ export default function App() {
     }
   }
 
-  async function removeFromCart(menuId: number) {
+  async function removeFromCart(menuId: number, serving?: string | null) {
     if (!order) return
     setBusy(true)
     try {
-      setOrder(await api.removeItem(order.id, menuId))
+      setOrder(serving
+        ? await api.removeItemWithServing(order.id, menuId, serving)
+        : await api.removeItem(order.id, menuId))
     } catch (error) {
       notify(errorMessage(error), 'error')
     } finally {

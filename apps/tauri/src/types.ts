@@ -40,6 +40,7 @@ export interface MenuItem {
   code: string
   price: number
   available: boolean
+  serving_options: string[]
 }
 
 export interface NewMenu {
@@ -47,6 +48,7 @@ export interface NewMenu {
   name: string
   price: number
   available: boolean
+  serving_options: string[]
 }
 
 export interface OrderItem {

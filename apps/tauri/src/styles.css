@@ -267,6 +267,25 @@ code, pre { font-family: var(--font-mono); }
   color: #fff;
 }
 
+.serving-options { display: flex; gap: 20px; flex-wrap: wrap; }
+.serving-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.serving-option input { accent-color: #15472e; }
+.serving-prompt { display: flex; flex-direction: column; gap: 14px; }
+.serving-prompt .serving-options { gap: 10px; margin-top: 6px; }
+.serving-prompt button.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 7px 16px;
+  font-size: 12px;
+}
+.serving-prompt button.chip.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--line);

@@ -181,6 +181,7 @@ fn kasir_is_forbidden_for_owner_only_operations() {
         name: "Menu Baru".into(),
         price: 9000,
         available: true,
+        serving_options: vec![],
     };
 
     assert!(matches!(pos.list_users("kasir"), Err(Error::Forbidden)));
@@ -510,6 +511,7 @@ fn user_and_menu_crud_by_owner() {
                 name: "Sate Kambing".into(),
                 price: 12_000,
                 available: true,
+                serving_options: vec![],
             },
         )
         .unwrap();
@@ -524,6 +526,7 @@ fn user_and_menu_crud_by_owner() {
                 name: "Sate Kambing".into(),
                 price: 15_000,
                 available: false,
+                serving_options: vec![],
             },
         )
         .unwrap();

@@ -177,6 +177,19 @@ fn set_item_qty(
 }
 
 #[tauri::command(rename_all = "snake_case")]
+fn set_item_qty_with_serving(
+    state: State<'_, AppState>,
+    order_id: i64,
+    menu_id: i64,
+    serving: Option<String>,
+    qty: i64,
+) -> CmdResult<OrderDetail> {
+    let pos = lock_pos(&state)?;
+    pos.set_item_qty_with_serving(order_id, menu_id, serving.as_deref(), qty)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename_all = "snake_case")]
 fn remove_item(
     state: State<'_, AppState>,
     order_id: i64,
@@ -184,6 +197,18 @@ fn remove_item(
 ) -> CmdResult<OrderDetail> {
     let pos = lock_pos(&state)?;
     pos.remove_item(order_id, menu_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn remove_item_with_serving(
+    state: State<'_, AppState>,
+    order_id: i64,
+    menu_id: i64,
+    serving: Option<String>,
+) -> CmdResult<OrderDetail> {
+    let pos = lock_pos(&state)?;
+    pos.remove_item_with_serving(order_id, menu_id, serving.as_deref())
         .map_err(|e| e.to_string())
 }
 
@@ -405,7 +430,9 @@ pub fn run() {
             add_item,
             add_item_with_serving,
             set_item_qty,
+            set_item_qty_with_serving,
             remove_item,
+            remove_item_with_serving,
             get_order,
             pay,
             list_transactions,

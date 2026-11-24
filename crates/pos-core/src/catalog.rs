@@ -57,12 +57,16 @@ pub(crate) fn menu_item_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Me
         code: row.get("code")?,
         price: row.get("price")?,
         available: row.get::<_, i64>("available")? != 0,
+        serving_options: serde_json::from_str(
+            &row.get::<_, String>("serving_options").unwrap_or_else(|_| "[]".into()),
+        )
+        .unwrap_or_default(),
     })
 }
 
 const MENU_SELECT: &str =
-    "SELECT m.id, m.category_id, c.name AS category_name, m.name, m.code, m.price, m.available \
-     FROM menu m JOIN categories c ON c.id = m.category_id";
+    "SELECT m.id, m.category_id, c.name AS category_name, m.name, m.code, m.price, m.available, \
+     m.serving_options FROM menu m JOIN categories c ON c.id = m.category_id";
 
 pub(crate) fn menu_by_id(conn: &Connection, id: i64) -> Result<Option<MenuItem>> {
     let sql = format!("{MENU_SELECT} WHERE m.id = ?1");
@@ -311,20 +315,46 @@ impl super::Pos {
             .map_err(Error::from)
     }
 
+fn serving_options_json(options: &[String]) -> Result<String> {
+    let mut clean: Vec<String> = Vec::new();
+    for value in options {
+        let value = value.trim();
+        if value.is_empty() {
+            continue;
+        }
+        if !value.eq_ignore_ascii_case("panas") && !value.eq_ignore_ascii_case("dingin") {
+            return Err(Error::InvalidInput(
+                "opsi penyajian hanya boleh Panas atau Dingin".into(),
+            ));
+        }
+        let canonical = if value.eq_ignore_ascii_case("panas") {
+            "Panas"
+        } else {
+            "Dingin"
+        };
+        if !clean.iter().any(|item| item == canonical) {
+            clean.push(canonical.to_owned());
+        }
+    }
+    Ok(serde_json::to_string(&clean)?)
+}
+
     pub fn create_menu(&self, actor: &str, input: NewMenu) -> Result<MenuItem> {
         require_owner(actor)?;
         let conn = self.lock()?;
         let category_name = validate_new_menu(&conn, &input)?;
         let code = next_menu_code(&conn, &category_name)?;
+        let serving_options = Self::serving_options_json(&input.serving_options)?;
         conn.execute(
-            "INSERT INTO menu (category_id, name, code, price, available) \
-             VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO menu (category_id, name, code, price, available, serving_options) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![
                 input.category_id,
                 input.name.trim(),
                 code,
                 input.price,
                 input.available as i64,
+                serving_options,
             ],
         )?;
         let id = conn.last_insert_rowid();
@@ -338,14 +368,16 @@ impl super::Pos {
         if menu_by_id(&conn, id)?.is_none() {
             return Err(Error::NotFound(not_found("menu", id)));
         }
+        let serving_options = Self::serving_options_json(&input.serving_options)?;
         conn.execute(
-            "UPDATE menu SET category_id = ?1, name = ?2, price = ?3, available = ?4 \
-             WHERE id = ?5",
+            "UPDATE menu SET category_id = ?1, name = ?2, price = ?3, available = ?4, \
+             serving_options = ?5 WHERE id = ?6",
             params![
                 input.category_id,
                 input.name.trim(),
                 input.price,
                 input.available as i64,
+                serving_options,
                 id,
             ],
         )?;

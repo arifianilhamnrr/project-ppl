@@ -80,15 +80,30 @@ const reportKasir = await api.dailyReport('kasir', today)
 assert.equal(reportKasir.omzet, 23000)
 ok('TC-18', `rekap owner 2 transaksi / omzet Rp23.000; riwayat & rekap kasir hanya transaksi kasir (${today})`)
 
-// TC-SERV — pilihan penyajian minuman
+// TC-SERV — opsi penyajian yang bisa diatur owner per menu
 const kopi = menus.find((item) => item.name === 'Kopi Susu')
 assert.ok(kopi, 'Kopi Susu harus ada di seed')
+assert.deepEqual(kopi.serving_options, ['Panas', 'Dingin'])
 const serveOrder = await api.createOrder(2)
-const withServing = await api.addItemWithServing(serveOrder.id, kopi.id, 1, 'dingin')
-assert.equal(withServing.items[0].serving, 'Dingin')
+await api.addItemWithServing(serveOrder.id, kopi.id, 2, 'dingin')
+const withServing = await api.addItemWithServing(serveOrder.id, kopi.id, 1, 'panas')
+assert.equal(withServing.items.length, 2)
+assert.equal(withServing.item_count, 3)
+assert.equal(withServing.total, 24000)
+assert.equal(withServing.items.find((i) => i.serving === 'Dingin').qty, 2)
+assert.equal(withServing.items.find((i) => i.serving === 'Panas').qty, 1)
 await rejects(() => api.addItemWithServing(serveOrder.id, 1, 1, 'Panas'))
 await rejects(() => api.addItemWithServing(serveOrder.id, kopi.id, 1, 'hangat'))
-ok('TC-SERV', 'minuman Kopi Susu tersimpan dengan penyajian Dingin; non-minuman & nilai selain Panas/Dingin ditolak')
+
+await api.updateMenu('owner', kopi.id, {
+  category_id: kopi.category_id, name: kopi.name, price: kopi.price,
+  available: kopi.available, serving_options: ['Panas'],
+})
+const updatedKopi = (await api.listMenu()).find((item) => item.id === kopi.id)
+assert.deepEqual(updatedKopi.serving_options, ['Panas'])
+const order2 = await api.createOrder(2)
+await rejects(() => api.addItemWithServing(order2.id, kopi.id, 1, 'Dingin'))
+ok('TC-SERV', '2 Dingin + 1 Panas untuk menu yang sama tersimpan terpisah; owner mengubah opsi per menu; nilai di luar opsi ditolak')
 
 // TC-19 — backup/restore
 await api.backupDb('backup-uji')

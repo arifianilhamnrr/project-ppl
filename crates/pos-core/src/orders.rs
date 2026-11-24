@@ -163,10 +163,15 @@ impl super::Pos {
                         "pilihan penyajian harus Panas atau Dingin".into(),
                     ));
                 }
-                if !menu.category_name.eq_ignore_ascii_case("Minuman") {
-                    return Err(Error::InvalidInput(
-                        "pilihan penyajian hanya untuk minuman".into(),
-                    ));
+                if !menu
+                    .serving_options
+                    .iter()
+                    .any(|option| option.eq_ignore_ascii_case(value))
+                {
+                    return Err(Error::InvalidInput(format!(
+                        "menu '{}' tidak mengaktifkan penyajian '{value}'",
+                        menu.name
+                    )));
                 }
                 Some(if value.eq_ignore_ascii_case("panas") {
                     "Panas"
@@ -178,8 +183,9 @@ impl super::Pos {
         };
         let existing: Option<(i64, i64)> = tx
             .query_row(
-                "SELECT id, qty FROM order_items WHERE order_id = ?1 AND menu_id = ?2",
-                params![order_id, menu_id],
+                "SELECT id, qty FROM order_items WHERE order_id = ?1 AND menu_id = ?2 \
+                 AND serving IS ?3",
+                params![order_id, menu_id, serving],
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )
             .optional()?;
@@ -217,19 +223,31 @@ impl super::Pos {
     }
 
     pub fn set_item_qty(&self, order_id: i64, menu_id: i64, qty: i64) -> Result<OrderDetail> {
+        self.set_item_qty_with_serving(order_id, menu_id, None, qty)
+    }
+
+    pub fn set_item_qty_with_serving(
+        &self,
+        order_id: i64,
+        menu_id: i64,
+        serving: Option<&str>,
+        qty: i64,
+    ) -> Result<OrderDetail> {
         let conn = self.lock()?;
         let tx = conn.unchecked_transaction()?;
         require_open_order(&tx, order_id)?;
         if qty <= 0 {
             tx.execute(
-                "DELETE FROM order_items WHERE order_id = ?1 AND menu_id = ?2",
-                params![order_id, menu_id],
+                "DELETE FROM order_items WHERE order_id = ?1 AND menu_id = ?2 \
+                 AND serving IS ?3",
+                params![order_id, menu_id, serving],
             )?;
         } else {
             let unit_price: i64 = tx
                 .query_row(
-                    "SELECT unit_price FROM order_items WHERE order_id = ?1 AND menu_id = ?2",
-                    params![order_id, menu_id],
+                    "SELECT unit_price FROM order_items WHERE order_id = ?1 AND menu_id = ?2 \
+                     AND serving IS ?3",
+                    params![order_id, menu_id, serving],
                     |row| row.get(0),
                 )
                 .optional()?
@@ -238,8 +256,8 @@ impl super::Pos {
                 })?;
             tx.execute(
                 "UPDATE order_items SET qty = ?1, subtotal = ?2 \
-                 WHERE order_id = ?3 AND menu_id = ?4",
-                params![qty, money_mul(unit_price, qty)?, order_id, menu_id],
+                 WHERE order_id = ?3 AND menu_id = ?4 AND serving IS ?5",
+                params![qty, money_mul(unit_price, qty)?, order_id, menu_id, serving],
             )?;
         }
         let detail = order_detail(&tx, order_id)?;
@@ -248,13 +266,22 @@ impl super::Pos {
     }
 
     pub fn remove_item(&self, order_id: i64, menu_id: i64) -> Result<OrderDetail> {
+        self.remove_item_with_serving(order_id, menu_id, None)
+    }
+
+    pub fn remove_item_with_serving(
+        &self,
+        order_id: i64,
+        menu_id: i64,
+        serving: Option<&str>,
+    ) -> Result<OrderDetail> {
         let conn = self.lock()?;
         let tx = conn.unchecked_transaction()?;
         require_open_order(&tx, order_id)?;
         // Idempotent: removing an item that is no longer there is harmless.
         tx.execute(
-            "DELETE FROM order_items WHERE order_id = ?1 AND menu_id = ?2",
-            params![order_id, menu_id],
+            "DELETE FROM order_items WHERE order_id = ?1 AND menu_id = ?2 AND serving IS ?3",
+            params![order_id, menu_id, serving],
         )?;
         let detail = order_detail(&tx, order_id)?;
         tx.commit()?;

@@ -114,6 +114,7 @@ fn tc03_role_enforcement() {
         name: "Menu Baru".into(),
         price: 9000,
         available: true,
+        serving_options: vec![],
     };
     assert!(matches!(pos.list_users("kasir"), Err(Error::Forbidden)));
     assert!(matches!(pos.create_user("kasir", user.clone()), Err(Error::Forbidden)));
@@ -142,9 +143,11 @@ fn tc04_owner_crud() {
 
     let m = pos.create_menu("owner", NewMenu {
         category_id: 2, name: "Sate Kambing".into(), price: 12_000, available: true,
+        serving_options: vec![],
     }).unwrap();
     let changed = pos.update_menu("owner", m.id, NewMenu {
         category_id: 2, name: "Sate Kambing".into(), price: 15_000, available: false,
+        serving_options: vec![],
     }).unwrap();
     assert_eq!(changed.price, 15_000);
     assert!(!changed.available);
@@ -351,5 +354,35 @@ fn serving_option_for_drinks() {
     let t = pos.pay(id, "tunai", None, Some(20_000)).unwrap();
     let bytes = pos.receipt_bytes(t.id).unwrap();
     assert!(String::from_utf8_lossy(&bytes).contains("Penyajian: Dingin"));
-    ok("TC-SERV", "minuman Kopi Susu dengan penyajian Dingin tersimpan & tampil di struk; 'hangat' dan penyajian pada non-minuman ditolak");
+    // Dua penyajian berbeda untuk menu yang sama bisa coexist.
+    let id3 = order(&pos);
+    pos.add_item_with_serving(id3, kopi, 2, Some("Dingin")).unwrap();
+    pos.add_item_with_serving(id3, kopi, 1, Some("Panas")).unwrap();
+    let multiple = pos.get_order(id3).unwrap();
+    assert_eq!(multiple.items.len(), 2);
+    assert_eq!(multiple.item_count, 3);
+    assert_eq!(multiple.total, 24_000);
+
+    // Owner dapat mengubah opsi penyajian per menu.
+    let item = pos.list_menu().unwrap().into_iter().find(|m| m.id == kopi).unwrap();
+    let changed = pos
+        .update_menu(
+            "owner",
+            kopi,
+            NewMenu {
+                category_id: item.category_id,
+                name: item.name.clone(),
+                price: item.price,
+                available: item.available,
+                serving_options: vec!["Panas".into()],
+            },
+        )
+        .unwrap();
+    assert_eq!(changed.serving_options, vec!["Panas"]);
+    let id2 = order(&pos);
+    assert!(matches!(
+        pos.add_item_with_serving(id2, kopi, 1, Some("Dingin")),
+        Err(Error::InvalidInput(_))
+    ));
+    ok("TC-SERV", "penyajian per item minuman (2 Dingin + 1 Panas dimungkinkan); owner dapat mengubah opsi per menu; nilai di luar opsi ditolak");
 }

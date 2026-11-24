@@ -103,7 +103,12 @@ function seedState(): FallbackState {
       { id: 8, category_id: 4, category_name: 'Minuman', name: 'Es Teh Manis', code: 'MN-002', price: 3000, available: true },
       { id:9, category_id: 2, category_name: 'Sate', name: 'Sate Ati Ampela', code: 'ST-003', price: 2500, available: false },
       { id: 10, category_id: 4, category_name: 'Minuman', name: 'Kopi Susu', code: 'MN-003', price: 8000, available: true },
-    ],
+    ].map((item) => ({
+      ...item,
+      serving_options: ['Kopi Susu', 'Es Teh Manis', 'Wedang Jahe Susu'].includes(item.name)
+        ? ['Panas', 'Dingin']
+        : [],
+    })),
     orders: {},
     next_order_id: 1,
     next_user_id: 3,
@@ -174,6 +179,12 @@ function requireInput(value: unknown, label: string): string {
   const text = asText(value).trim()
   if (!text) fail(`${label} wajib diisi`)
   return text
+}
+
+function cleanServingOptions(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const options = value.filter((item): item is string => item === 'Panas' || item === 'Dingin')
+  return Array.from(new Set(options))
 }
 
 function recalc(order: OrderDetail): OrderDetail {
@@ -364,6 +375,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
         code: `MNU-${String(state.next_menu_id - 1).padStart(3, '0')}`,
         price,
         available: input?.available !== false,
+        serving_options: cleanServingOptions(input?.serving_options),
       }
       state.menus.push(menu)
       persist(state)
@@ -385,6 +397,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       menu.category_name = category.name
       menu.price = price
       menu.available = input?.available !== false
+      menu.serving_options = cleanServingOptions(input?.serving_options)
       persist(state)
       return copy(menu) as T
     }
@@ -429,11 +442,13 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       const menu = state.menus.find((item) => item.id === menuId)
       if (!menu) fail('Menu tidak ditemukan')
       if (!menu.available) fail(`${menu.name} sedang habis`)
-      if (serving !== null && menu.category_name !== 'Minuman') {
-        fail('Penyajian hanya untuk minuman')
+      if (serving !== null && !(menu.serving_options ?? []).includes(serving)) {
+        fail(`Menu ${menu.name} tidak mengaktifkan penyajian ${serving}`)
       }
       const items = [...stored.detail.items]
-      const index = items.findIndex((item) => item.menu_id === menuId)
+      const index = items.findIndex(
+        (item) => item.menu_id === menuId && (item.serving ?? null) === serving,
+      )
       if (index >= 0) {
         const newQty = items[index].qty + qty
         items[index] = {
@@ -453,9 +468,15 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
 
     case 'add_item':
     case 'set_item_qty':
-    case 'remove_item': {
+    case 'set_item_qty_with_serving':
+    case 'remove_item':
+    case 'remove_item_with_serving': {
       const orderId = asNumber(args.order_id ?? args.orderId, 'ID pesanan')
       const menuId = asNumber(args.menu_id ?? args.menuId, 'ID menu')
+      const rawServing = args.serving == null ? null : String(args.serving).trim()
+      const serving = rawServing
+        ? rawServing.toLowerCase() === 'panas' ? 'Panas' : 'Dingin'
+        : null
       const stored = state.orders[String(orderId)]
       if (!stored) fail('Pesanan tidak ditemukan')
       if (stored.paid) fail('Pesanan sudah lunas')
@@ -464,11 +485,13 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       if (!menu.available) fail(`${menu.name} sedang habis`)
 
       const items = [...stored.detail.items]
-      const index = items.findIndex((item) => item.menu_id === menuId)
+      const index = items.findIndex(
+        (item) => item.menu_id === menuId && (serving === null || item.serving === serving),
+      )
       let qty: number
       if (command === 'add_item') {
         qty = (index >= 0 ? items[index].qty : 0) + asNumber(args.qty, 'Jumlah')
-      } else if (command === 'set_item_qty') {
+      } else if (command === 'set_item_qty' || command === 'set_item_qty_with_serving') {
         qty = asNumber(args.qty, 'Jumlah')
       } else {
         qty = 0
@@ -483,6 +506,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
           unit_price: menu.price,
           qty,
           subtotal: menu.price * qty,
+          serving: serving ?? items[index].serving ?? null,
         }
       } else if (qty > 0) {
         items.push({
@@ -492,6 +516,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
           unit_price: menu.price,
           qty,
           subtotal: menu.price * qty,
+          serving,
         })
       }
       stored.detail = recalc({ ...stored.detail, items })
@@ -718,8 +743,29 @@ export function setItemQty(orderId: number, menuId: number, qty: number): Promis
   return call<OrderDetail>('set_item_qty', { order_id: orderId, orderId, menu_id: menuId, menuId, qty })
 }
 
+export function setItemQtyWithServing(
+  orderId: number,
+  menuId: number,
+  serving: string | null,
+  qty: number,
+): Promise<OrderDetail> {
+  return call<OrderDetail>('set_item_qty_with_serving', {
+    order_id: orderId, orderId, menu_id: menuId, menuId, serving, qty,
+  })
+}
+
 export function removeItem(orderId: number, menuId: number): Promise<OrderDetail> {
   return call<OrderDetail>('remove_item', { order_id: orderId, orderId, menu_id: menuId, menuId })
+}
+
+export function removeItemWithServing(
+  orderId: number,
+  menuId: number,
+  serving: string | null,
+): Promise<OrderDetail> {
+  return call<OrderDetail>('remove_item_with_serving', {
+    order_id: orderId, orderId, menu_id: menuId, menuId, serving,
+  })
 }
 
 export function getOrder(id: number): Promise<OrderDetail> {
