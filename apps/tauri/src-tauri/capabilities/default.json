@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Izin inti untuk jendela utama aplikasi POS Angkringan Hiphop.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

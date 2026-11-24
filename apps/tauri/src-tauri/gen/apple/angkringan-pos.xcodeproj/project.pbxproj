@@ -1,0 +1,462 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0E1A527780B843CFD3D68EDB /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BECF7A39043443158F4C0D55 /* CoreGraphics.framework */; };
+		2FF53209797010FADFC70C31 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 74D024EDFB4FFB70E20E739C /* Assets.xcassets */; };
+		53CBF2759349A508BCC242E9 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DE52BC8C6A01076FDA0DCEF6 /* WebKit.framework */; };
+		60B775DB0CE74F99C5BA97D7 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 9B16C35F764BEA152D14B8FB /* main.mm */; };
+		6DD7B855B7DAF6F5B12D80E5 /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 181F0785608A66F781F4B967 /* MetalKit.framework */; };
+		898B4723476E47B9153DDE58 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 071AE62E43DC18633F75D94A /* Metal.framework */; };
+		A14E556C78F83C6BD1BDE1AF /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 40DFCC5FFD454EED78F22DC8 /* QuartzCore.framework */; };
+		B4064D597F558EC6E95A51F2 /* assets in Resources */ = {isa = PBXBuildFile; fileRef = E79A9300F7DF6D26442DD793 /* assets */; };
+		B54935A2F0709729B0C185BB /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD50932581F5039693E5C742 /* LaunchScreen.storyboard */; };
+		D74B9914DC95A2D389CB8A7E /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CE657E48BECF67ABE4F80FF6 /* UIKit.framework */; };
+		D8EDCE9B09117F3A8DD0A0FD /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 99891C8418CF7E7532AA366B /* Security.framework */; };
+		FA1A014F700DFA29B7AC77A0 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 01228111301FFFC3BFE5AA24 /* libapp.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		01228111301FFFC3BFE5AA24 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
+		071AE62E43DC18633F75D94A /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		181F0785608A66F781F4B967 /* MetalKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MetalKit.framework; path = System/Library/Frameworks/MetalKit.framework; sourceTree = SDKROOT; };
+		40DFCC5FFD454EED78F22DC8 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		66E26E43B970E6D963D776A6 /* angkringan-pos_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "angkringan-pos_iOS.entitlements"; sourceTree = "<group>"; };
+		6954507635487DCA15A3795A /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
+		74D024EDFB4FFB70E20E739C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		793E409C5273FA9C53C67BEF /* angkringan-pos_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "angkringan-pos_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8B42078663E05ADF07F7B9CB /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
+		99891C8418CF7E7532AA366B /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		9B16C35F764BEA152D14B8FB /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		AD50932581F5039693E5C742 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		B2598395570463CCEA51AC72 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
+		BECF7A39043443158F4C0D55 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		CE657E48BECF67ABE4F80FF6 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		DE52BC8C6A01076FDA0DCEF6 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		E79A9300F7DF6D26442DD793 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
+		F26494F413721C27A10A5747 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		167D6DE21DC6BFD5D564194B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA1A014F700DFA29B7AC77A0 /* libapp.a in Frameworks */,
+				0E1A527780B843CFD3D68EDB /* CoreGraphics.framework in Frameworks */,
+				898B4723476E47B9153DDE58 /* Metal.framework in Frameworks */,
+				6DD7B855B7DAF6F5B12D80E5 /* MetalKit.framework in Frameworks */,
+				A14E556C78F83C6BD1BDE1AF /* QuartzCore.framework in Frameworks */,
+				D8EDCE9B09117F3A8DD0A0FD /* Security.framework in Frameworks */,
+				D74B9914DC95A2D389CB8A7E /* UIKit.framework in Frameworks */,
+				53CBF2759349A508BCC242E9 /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0622F5A06157DB94DE555451 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				793E409C5273FA9C53C67BEF /* angkringan-pos_iOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2C590FF611F57704BF59B3C1 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				6954507635487DCA15A3795A /* lib.rs */,
+				B2598395570463CCEA51AC72 /* main.rs */,
+			);
+			name = src;
+			path = ../../src;
+			sourceTree = "<group>";
+		};
+		2D42DD2CAD88871B5575E36B /* angkringan-pos_iOS */ = {
+			isa = PBXGroup;
+			children = (
+				66E26E43B970E6D963D776A6 /* angkringan-pos_iOS.entitlements */,
+				F26494F413721C27A10A5747 /* Info.plist */,
+			);
+			path = "angkringan-pos_iOS";
+			sourceTree = "<group>";
+		};
+		49F0573EA87AF6CCD42EA193 /* Externals */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Externals;
+			sourceTree = "<group>";
+		};
+		6A0EE25526340653E9EC8758 /* angkringan-pos */ = {
+			isa = PBXGroup;
+			children = (
+				9B16C35F764BEA152D14B8FB /* main.mm */,
+				B12669D04D1AE3E7CD2BFD2A /* bindings */,
+			);
+			path = "angkringan-pos";
+			sourceTree = "<group>";
+		};
+		B12669D04D1AE3E7CD2BFD2A /* bindings */ = {
+			isa = PBXGroup;
+			children = (
+				8B42078663E05ADF07F7B9CB /* bindings.h */,
+			);
+			path = bindings;
+			sourceTree = "<group>";
+		};
+		B1569E7E65C8A8B06AD38270 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BECF7A39043443158F4C0D55 /* CoreGraphics.framework */,
+				01228111301FFFC3BFE5AA24 /* libapp.a */,
+				071AE62E43DC18633F75D94A /* Metal.framework */,
+				181F0785608A66F781F4B967 /* MetalKit.framework */,
+				40DFCC5FFD454EED78F22DC8 /* QuartzCore.framework */,
+				99891C8418CF7E7532AA366B /* Security.framework */,
+				CE657E48BECF67ABE4F80FF6 /* UIKit.framework */,
+				DE52BC8C6A01076FDA0DCEF6 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B2E02B265126D4669BDAB7B3 = {
+			isa = PBXGroup;
+			children = (
+				E79A9300F7DF6D26442DD793 /* assets */,
+				74D024EDFB4FFB70E20E739C /* Assets.xcassets */,
+				AD50932581F5039693E5C742 /* LaunchScreen.storyboard */,
+				2D42DD2CAD88871B5575E36B /* angkringan-pos_iOS */,
+				49F0573EA87AF6CCD42EA193 /* Externals */,
+				D74E17A8BBDE6C1A6F42961D /* Sources */,
+				2C590FF611F57704BF59B3C1 /* src */,
+				B1569E7E65C8A8B06AD38270 /* Frameworks */,
+				0622F5A06157DB94DE555451 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D74E17A8BBDE6C1A6F42961D /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				6A0EE25526340653E9EC8758 /* angkringan-pos */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1AF6AAB4E6E7BA9A896DA46A /* angkringan-pos_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DF2AC4AEC8C16E5F488FB54D /* Build configuration list for PBXNativeTarget "angkringan-pos_iOS" */;
+			buildPhases = (
+				6505803B06BE888EC0B331A1 /* Build Rust Code */,
+				6C8EAC30E76F2E8B1FBE0A85 /* Sources */,
+				F4FA94A10F00FB624EDB5C7E /* Resources */,
+				167D6DE21DC6BFD5D564194B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "angkringan-pos_iOS";
+			packageProductDependencies = (
+			);
+			productName = "angkringan-pos_iOS";
+			productReference = 793E409C5273FA9C53C67BEF /* angkringan-pos_iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2ADF2DB77B4B574196F3E212 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 59CBB50D2132396B7532B0AE /* Build configuration list for PBXProject "angkringan-pos" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B2E02B265126D4669BDAB7B3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0622F5A06157DB94DE555451 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1AF6AAB4E6E7BA9A896DA46A /* angkringan-pos_iOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F4FA94A10F00FB624EDB5C7E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2FF53209797010FADFC70C31 /* Assets.xcassets in Resources */,
+				B54935A2F0709729B0C185BB /* LaunchScreen.storyboard in Resources */,
+				B4064D597F558EC6E95A51F2 /* assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		6505803B06BE888EC0B331A1 /* Build Rust Code */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust Code";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a",
+				"$(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "npm run -- tauri ios xcode-script -v --platform \"${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"${SDKROOT:?}\" --framework-search-paths \"${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"${CONFIGURATION:?}\" ${FORCE_COLOR} ${ARCHS:?}\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6C8EAC30E76F2E8B1FBE0A85 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60B775DB0CE74F99C5BA97D7 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		11925C0063D01C96A101A620 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "angkringan-pos_iOS/angkringan-pos_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "angkringan-pos_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.angkringan.hiphop.pos;
+				PRODUCT_NAME = "Angkringan Hiphop POS";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = "arm64  x86_64";
+			};
+			name = release;
+		};
+		6FBBC00C38A03901E5D30D8C /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ARCHS = (
+					arm64,
+					x86_64,
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "angkringan-pos_iOS/angkringan-pos_iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_BITCODE = NO;
+				"EXCLUDED_ARCHS[sdk=iphoneos*]" = x86_64;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\".\"",
+				);
+				INFOPLIST_FILE = "angkringan-pos_iOS/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.angkringan.hiphop.pos;
+				PRODUCT_NAME = "Angkringan Hiphop POS";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALID_ARCHS = "arm64  x86_64";
+			};
+			name = debug;
+		};
+		83099487D3ADCB3B87D96786 /* debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = debug;
+		};
+		AD4DF010AC2816DCAC7FEF25 /* release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		59CBB50D2132396B7532B0AE /* Build configuration list for PBXProject "angkringan-pos" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				83099487D3ADCB3B87D96786 /* debug */,
+				AD4DF010AC2816DCAC7FEF25 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+		DF2AC4AEC8C16E5F488FB54D /* Build configuration list for PBXNativeTarget "angkringan-pos_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FBBC00C38A03901E5D30D8C /* debug */,
+				11925C0063D01C96A101A620 /* release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2ADF2DB77B4B574196F3E212 /* Project object */;
+}
