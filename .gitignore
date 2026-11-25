@@ -6,3 +6,9 @@ dist/
 *.db
 *.db-wal
 *.db-shm
+laporan/
+*.pdf
+*.docx
+*.doc
+__pycache__/
+*.pyc

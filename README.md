@@ -52,21 +52,14 @@ Ganti password setelah login pertama untuk pemakaian nyata.
 - `network` — TCP ke host:port (umum 9100)
 - `serial` — port serial/USB (desktop & Android OTG; butuh adapter)
 
-## Pengujian & dokumentasi
+## Pengujian
 
-Laporan lengkap mengikuti format `Dokumen Pengujian MYLAB.pdf`:
-- `laporan/Dokumen Pengujian Angkringan POS.pdf` (15 halaman, portrait, Times New Roman)
-- `laporan/Dokumen Pengujian Angkringan POS.docx` (Word, format tabel hasil mengikuti MYLAB)
-- `laporan/Dokumen Pengujian Angkringan POS.md`
-- Sumber data: `laporan/build_report.py`; generator PDF: `laporan/build_report_final.py`; generator Word: `laporan/build_report_docx.py`
-
-Cara mengulang pengujian:
+Cara menjalankan pengujian:
 ```sh
-cargo test                                        # 12 unit + 12 acceptance
-cd apps/tauri && node scripts/test-api.mjs        # 7 skenario UI fallback
+cargo test                                        # 12 unit + 13 acceptance
+cd apps/tauri && node scripts/test-api.mjs        # 8 skenario UI fallback
 cd apps/tauri && npm run build                    # verifikasi tsc + vite
 ```
-Hasil laporan final: 22 test case, 41 skenario, semuanya **Pass**. Termasuk 6 test case dari dokumen lama (pemesanan menu, validasi jumlah, penyajian minuman Panas/Dingin, perhitungan total, pembayaran tunai).
 
 ## Rencana platform
 
