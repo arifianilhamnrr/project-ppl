@@ -98,11 +98,10 @@ function seedState(): FallbackState {
       { id: 3, category_id: 2, category_name: 'Sate', name: 'Sate Usus Bakar', code: 'ST-001', price: 2500, available: true },
       { id: 4, category_id: 2, category_name: 'Sate', name: 'Sate Telur Puyuh', code: 'ST-002', price: 3500, available: true },
       { id: 5, category_id: 3, category_name: 'Gorengan', name: 'Tempe Mendoan', code: 'GR-001', price: 1500, available: true },
-      { id: 6, category_id: 3, category_name: 'Gorengan', name: 'Tahu Bakso', code: 'GR-002', price: 2000, available: true },
-      { id: 7, category_id: 4, category_name: 'Minuman', name: 'Wedang Jahe Susu', code: 'MN-001', price: 5000, available: true },
-      { id: 8, category_id: 4, category_name: 'Minuman', name: 'Es Teh Manis', code: 'MN-002', price: 3000, available: true },
-      { id:9, category_id: 2, category_name: 'Sate', name: 'Sate Ati Ampela', code: 'ST-003', price: 2500, available: false },
-      { id: 10, category_id: 4, category_name: 'Minuman', name: 'Kopi Susu', code: 'MN-003', price: 8000, available: true },
+      { id: 6, category_id: 4, category_name: 'Minuman', name: 'Wedang Jahe Susu', code: 'MN-001', price: 5000, available: true },
+      { id: 7, category_id: 4, category_name: 'Minuman', name: 'Es Teh Manis', code: 'MN-002', price: 3000, available: true },
+      { id: 8, category_id: 2, category_name: 'Sate', name: 'Sate Ati Ampela', code: 'ST-003', price: 2500, available: false },
+      { id: 9, category_id: 4, category_name: 'Minuman', name: 'Kopi Susu', code: 'MN-003', price: 8000, available: true },
     ].map((item) => ({
       ...item,
       serving_options: ['Kopi Susu', 'Es Teh Manis', 'Wedang Jahe Susu'].includes(item.name)
@@ -112,7 +111,7 @@ function seedState(): FallbackState {
     orders: {},
     next_order_id: 1,
     next_user_id: 3,
-    next_menu_id: 11,
+    next_menu_id: 10,
     next_transaction_id: 1,
     transactions: [],
     transaction_items: {},
@@ -145,7 +144,13 @@ function readState(): FallbackState {
       persist(fresh)
       return fresh
     }
-    return JSON.parse(raw) as FallbackState
+    const parsed = JSON.parse(raw) as FallbackState
+    const filteredMenus = parsed.menus.filter((item) => !(item.code === 'GR-002' && item.name === 'Tahu Bakso'))
+    if (filteredMenus.length !== parsed.menus.length) {
+      parsed.menus = filteredMenus
+      persist(parsed)
+    }
+    return parsed
   } catch {
     const fresh = seedState()
     persist(fresh)

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Button, Card, Chip, EmptyState, Field, Modal, PageHeader, SearchInput } from '../components/ui'
 import { Icon } from '../icons'
 import { rupiah } from '../format'
+import { menuImageFor } from '../menuImages'
 import type { Category, MenuItem, OrderDetail } from '../types'
 
 interface PosProps {
@@ -98,7 +99,7 @@ export function Pos({
     <div className="screen">
       <PageHeader title="Pesan baru" subtitle={`${itemCount} item - Total ${rupiah(total)}`} />
 
-      <div className="pos-layout">
+      <div className={`pos-layout${itemCount > 0 ? ' has-mobile-cart' : ''}`}>
         <div className="pos-left">
           <div className="pos-tools">
             <SearchInput value={search} onChange={setSearch} placeholder="Cari menu" />
@@ -131,9 +132,17 @@ export function Pos({
             <EmptyState icon="search" title="Menu tidak ditemukan" description="Coba kata kunci atau kategori lain." />
           ) : (
             <div className="menu-grid">
-              {visibleMenu.map((item: MenuItem) => (
+              {visibleMenu.map((item: MenuItem) => {
+                const img = menuImageFor(item)
+                return (
                 <article className="menu-tile" key={item.id}>
-                  <span className="menu-thumb" style={{ backgroundColor: THUMB_COLORS[item.id % THUMB_COLORS.length] }} aria-hidden="true" />
+                  {img ? (
+                    <span className="menu-thumb">
+                      <img src={img} alt={item.name} loading="lazy" />
+                    </span>
+                  ) : (
+                    <span className="menu-thumb" style={{ backgroundColor: THUMB_COLORS[item.id % THUMB_COLORS.length] }} aria-hidden="true" />
+                  )}
                   <div className="menu-tile-info">
                     <strong>{item.name}</strong>
                     <span className="muted">{item.category_name}</span>
@@ -157,7 +166,8 @@ export function Pos({
                     <Icon name="plus" size={17} />
                   </button>
                 </article>
-              ))}
+                )
+              })}
             </div>
           )}
 
@@ -190,13 +200,15 @@ export function Pos({
         </Card>
       </div>
 
-      <div className="mobile-cart-bar">
-        <div>
-          <span className="muted">{itemCount} item</span>
-          <strong>{rupiah(total)}</strong>
+      {itemCount > 0 ? (
+        <div className="mobile-cart-bar">
+          <div>
+            <span className="muted">{itemCount} item</span>
+            <strong>{rupiah(total)}</strong>
+          </div>
+          <Button variant="secondary" onClick={() => setCartOpen(true)} disabled={busy}>Bayar</Button>
         </div>
-        <Button variant="secondary" onClick={() => setCartOpen(true)} disabled={busy}>Bayar</Button>
-      </div>
+      ) : null}
 
       {cartOpen ? (
         <Modal title="Keranjang" onClose={() => setCartOpen(false)}>

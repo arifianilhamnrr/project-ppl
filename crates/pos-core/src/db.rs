@@ -81,7 +81,6 @@ const SEED_MENU: &[(&str, i64, &str, i64, bool)] = &[
     ("Sate Usus Bakar", 2, "ST-001", 2500, true),
     ("Sate Telur Puyuh", 2, "ST-002", 3500, true),
     ("Tempe Mendoan", 3, "GR-001", 1500, true),
-    ("Tahu Bakso", 3, "GR-002", 2000, true),
     ("Wedang Jahe Susu", 4, "MN-001", 5000, true),
     ("Es Teh Manis", 4, "MN-002", 3000, true),
     // "Sate Ati Ampela (habis)" from the mockup: seeded as unavailable.
@@ -224,6 +223,10 @@ pub(crate) fn seed(conn: &Connection) -> Result<()> {
             )?;
         }
     } else {
+        tx.execute(
+            "DELETE FROM menu WHERE code = 'GR-002' AND name = 'Tahu Bakso'",
+            [],
+        )?;
         // Tambahkan menu seed baru ke database yang sudah ada (berdasarkan kode).
         for (name, category_id, code, price, available) in SEED_MENU {
             let exists: bool = tx.query_row(

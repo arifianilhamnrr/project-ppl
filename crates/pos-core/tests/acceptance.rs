@@ -90,12 +90,12 @@ fn tc02_automatic_seed() {
     assert_eq!(pos.list_users("owner").unwrap().len(), 2);
     assert_eq!(pos.list_categories().unwrap().len(), 4);
     let menu = pos.list_menu().unwrap();
-    assert_eq!(menu.len(), 10);
+    assert_eq!(menu.len(), 9);
     assert_eq!(menu[0].price, 8000);
     assert_eq!(menu[0].code, "NB-001");
-    assert!(!menu[8].available);
-    assert_eq!(menu[9].name, "Kopi Susu");
-    ok("TC-02", "seed otomatis: 2 user, 4 kategori, 10 menu (Sate Ati Ampela habis, Kopi Susu tersedia)");
+    assert!(!menu[7].available);
+    assert_eq!(menu[8].name, "Kopi Susu");
+    ok("TC-02", "seed otomatis: 2 user, 4 kategori, 9 menu (Sate Ati Ampela habis, Kopi Susu tersedia)");
 }
 
 #[test]
@@ -169,7 +169,7 @@ fn tc05_order_flow() {
     pos.add_item(id, 3, 1).unwrap();
     let d = pos.remove_item(id, 3).unwrap();
     assert_eq!(d.total, 8_000);
-    let habis = pos.list_menu().unwrap()[8].id;
+    let habis = pos.list_menu().unwrap()[7].id;
     assert!(matches!(pos.add_item(id, habis, 1), Err(Error::InvalidInput(_))));
     ok("TC-05", "tambah/ubah qty/hapus item & hitung total benar; menu habis ditolak");
 }
@@ -272,7 +272,7 @@ fn tc10_receipt_escpos() {
     assert!(text.contains("Kembalian: Rp4000"));
     let q = pos.pay({
         let id = order(&pos);
-        pos.add_item(id, 8, 1).unwrap();
+        pos.add_item(id, 7, 1).unwrap();
         id
     }, "qris", None, None).unwrap();
     let qbytes = pos.receipt_bytes(q.id).unwrap();
@@ -318,7 +318,7 @@ fn tc12_backup_restore() {
     assert_eq!(pos.list_transactions("owner", 10).unwrap().len(), 1);
     pos.restore_db(&backup).unwrap();
     assert!(pos.list_transactions("owner", 10).unwrap().is_empty());
-    assert_eq!(pos.list_menu().unwrap().len(), 10);
+    assert_eq!(pos.list_menu().unwrap().len(), 9);
     assert!(matches!(pos.restore_db(&s.path("tidak-ada.db")), Err(Error::NotFound(_))));
     ok("TC-12", "backup DB → transaksi ditambahkan → restore → transaksi hilang & menu utuh; file tidak ada ditolak");
 }

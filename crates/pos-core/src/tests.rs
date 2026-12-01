@@ -144,14 +144,13 @@ fn automatic_seed_matches_contract() {
     );
 
     let menu = pos.list_menu().unwrap();
-    assert_eq!(menu.len(), 10);
+    assert_eq!(menu.len(), 9);
     let expected = [
         ("Nasi Bakar Ayam", 8000, true),
         ("Nasi Bakar Tongkol", 8000, true),
         ("Sate Usus Bakar", 2500, true),
         ("Sate Telur Puyuh", 3500, true),
         ("Tempe Mendoan", 1500, true),
-        ("Tahu Bakso", 2000, true),
         ("Wedang Jahe Susu", 5000, true),
         ("Es Teh Manis", 3000, true),
         ("Sate Ati Ampela", 2500, false),
@@ -459,7 +458,7 @@ fn backup_and_restore_roundtrip() {
 
     pos.restore_db(backup.to_str().unwrap()).unwrap();
     assert!(pos.list_transactions("owner", 10).unwrap().is_empty());
-    assert_eq!(pos.list_menu().unwrap().len(), 10);
+    assert_eq!(pos.list_menu().unwrap().len(), 9);
 
     // DB bisa dipakai lagi setelah restore.
     paid_order(&pos, 3, 1, "qris", None);

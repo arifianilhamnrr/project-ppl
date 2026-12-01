@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Button, Card, Chip, EmptyState, PageHeader, SearchInput } from '../components/ui'
 import { rupiah } from '../format'
 import { Icon } from '../icons'
+import { menuImageFor } from '../menuImages'
 import type { Category, MenuItem } from '../types'
 
 interface MenuProps {
@@ -67,9 +68,20 @@ export function Menu({ menus, categories, loading, onAdd, onEdit, onDelete }: Me
               <span>Status</span>
               <span>Aksi</span>
             </div>
-            {visible.map((item) => (
+            {visible.map((item) => {
+              const img = menuImageFor(item)
+              return (
               <div className="rt-row" key={item.id}>
-                <span data-label="Menu"><strong>{item.name}</strong></span>
+                <span data-label="Menu">
+                  <span className="menu-row-title">
+                    {img ? (
+                      <span className="menu-row-thumb">
+                        <img src={img} alt={item.name} loading="lazy" />
+                      </span>
+                    ) : null}
+                    <strong>{item.name}</strong>
+                  </span>
+                </span>
                 <span data-label="Kategori">{item.category_name}</span>
                 <span data-label="Harga">{rupiah(item.price)}</span>
                 <span data-label="Status"><Chip tone={item.available ? 'green' : 'red'}>{item.available ? 'Tersedia' : 'Habis'}</Chip></span>
@@ -82,7 +94,8 @@ export function Menu({ menus, categories, loading, onAdd, onEdit, onDelete }: Me
                   </button>
                 </span>
               </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </Card>

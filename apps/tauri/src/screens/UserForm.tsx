@@ -36,17 +36,10 @@ export function UserForm({ initial, busy, onSave, onCancel }: UserFormProps) {
     <div className="screen">
       <PageHeader
         title={initial ? 'Edit akun' : 'Tambah akun'}
-        subtitle={initial ? 'Perbarui data akun dan hak aksesnya' : 'Buat akun baru untuk kasir atau owner'}
+        actions={<Button variant="ghost" size="sm" onClick={onCancel}>Kembali</Button>}
       />
 
       <form className="form-layout" onSubmit={submit} noValidate>
-        <div className="form-intro">
-          <h2 className="section-title">Informasi akun</h2>
-          <p className="muted">Username digunakan untuk masuk. Kata sandi akan disimpan aman oleh backend.</p>
-          <h2 className="section-title form-intro-second">Hak akses</h2>
-          <p className="muted">Peran menentukan menu yang tersedia setelah masuk.</p>
-        </div>
-
         <div className="form-main">
           <Card className="form-card soft">
             <Field label="Nama">

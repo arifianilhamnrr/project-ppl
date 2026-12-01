@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button, Card, Field, PageHeader } from '../components/ui'
 import { Icon } from '../icons'
+import { menuImageFor } from '../menuImages'
 import type { Category, MenuItem, NewMenu } from '../types'
 
 interface MenuFormProps {
@@ -17,7 +18,7 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
   const [price, setPrice] = useState(initial ? String(initial.price) : '')
   const [available, setAvailable] = useState(initial?.available ?? true)
   const [servingOptions, setServingOptions] = useState<string[]>(initial?.serving_options ?? [])
-  const [photo, setPhoto] = useState<string | null>(null)
+  const [photo, setPhoto] = useState<string | null>(() => (initial ? menuImageFor(initial) : null))
   const [error, setError] = useState('')
 
   function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -48,17 +49,10 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
     <div className="screen">
       <PageHeader
         title={initial ? 'Edit menu' : 'Tambah menu'}
-        subtitle={initial ? 'Perbarui data menu di katalog penjualan' : 'Buat menu baru untuk katalog penjualan'}
+        actions={<Button variant="ghost" size="sm" onClick={onCancel}>Kembali</Button>}
       />
 
       <form className="form-layout" onSubmit={submit} noValidate>
-        <div className="form-intro">
-          <h2 className="section-title">Informasi dasar</h2>
-          <p className="muted">Nama, kategori, harga, dan status yang digunakan pada POS.</p>
-          <h2 className="section-title form-intro-second">Foto menu</h2>
-          <p className="muted">Foto ditampilkan pada layar POS agar menu mudah dikenali.</p>
-        </div>
-
         <div className="form-main">
           <Card className="form-card soft">
             <Field label="Nama menu">
@@ -117,14 +111,14 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
           </Card>
 
           <Card className="form-card soft">
-            <label className="photo-drop">
-              {photo ? <img src={photo} alt="Pratinjau foto menu" /> : (
-                <span className="muted"><Icon name="camera" size={18} /> Pilih foto menu</span>
-              )}
-              <input type="file" accept="image/*" className="visually-hidden" onChange={handlePhoto} aria-label="Pilih foto menu" />
-            </label>
-            {/* Kontrak NewMenu belum memiliki field foto; pratinjau ini hanya lokal. */}
-            <p className="help-text muted">Foto saat ini hanya pratinjau lokal (belum menjadi field pada kontrak data).</p>
+            <Field label="Foto menu">
+              <label className="photo-drop">
+                {photo ? <img src={photo} alt="Pratinjau foto menu" /> : (
+                  <span className="muted"><Icon name="camera" size={18} /> Pilih foto menu</span>
+                )}
+                <input type="file" accept="image/*" className="visually-hidden" onChange={handlePhoto} aria-label="Pilih foto menu" />
+              </label>
+            </Field>
             <div className="form-actions">
               <Button variant="secondary" onClick={onCancel}>Batal</Button>
               <Button type="submit" loading={busy}>{initial ? 'Simpan perubahan' : 'Simpan menu'}</Button>

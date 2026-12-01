@@ -22,6 +22,8 @@
         "title": "Angkringan Hiphop POS",
         "width": 1280,
         "height": 800,
+        "minWidth": 360,
+        "minHeight": 540,
         "resizable": true,
         "center": true
       }
