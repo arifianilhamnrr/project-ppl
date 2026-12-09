@@ -190,7 +190,7 @@ export function Pos({
 
         <Card className="cart-panel">
           <div className="cart-head">
-            <h2>Keranjang</h2>
+            <h2>Detail pesanan</h2>
             <span className="muted">{itemCount} item</span>
           </div>
           <CartBody order={order} busy={busy} onChangeQty={onChangeQty} onRemove={onRemove} onCheckout={() => {
@@ -202,16 +202,25 @@ export function Pos({
 
       {itemCount > 0 ? (
         <div className="mobile-cart-bar">
-          <div>
-            <span className="muted">{itemCount} item</span>
+          <button
+            type="button"
+            className="mobile-cart-summary"
+            onClick={() => setCartOpen(true)}
+            disabled={busy}
+            aria-label="Lihat detail pesanan"
+          >
+            <span className="muted">{itemCount} item · Lihat detail</span>
             <strong>{rupiah(total)}</strong>
+          </button>
+          <div className="mobile-cart-actions">
+            <Button size="sm" variant="secondary" className="mobile-cart-detail" onClick={() => setCartOpen(true)} disabled={busy}>Detail</Button>
+            <Button size="sm" variant="secondary" onClick={onCheckout} disabled={busy}>Bayar</Button>
           </div>
-          <Button variant="secondary" onClick={() => setCartOpen(true)} disabled={busy}>Bayar</Button>
         </div>
       ) : null}
 
       {cartOpen ? (
-        <Modal title="Keranjang" onClose={() => setCartOpen(false)}>
+        <Modal title="Detail pesanan" onClose={() => setCartOpen(false)}>
           <CartBody order={order} busy={busy} onChangeQty={onChangeQty} onRemove={onRemove} onCheckout={() => {
             setCartOpen(false)
             onCheckout()
