@@ -1076,7 +1076,7 @@ code, pre { font-family: var(--font-mono); }
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 14px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
     background: #f7f1e4;
     border-bottom: 1px solid var(--line);
     position: sticky;
