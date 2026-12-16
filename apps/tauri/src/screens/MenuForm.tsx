@@ -1,7 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { savePhoto } from '../api'
 import { Button, Card, Field, PageHeader } from '../components/ui'
+import { errorMessage } from '../format'
 import { Icon } from '../icons'
-import { menuImageFor } from '../menuImages'
+import { compressFileToJpeg } from '../image'
+import { defaultMenuImageFor, menuImageFor } from '../menuImages'
 import type { Category, MenuItem, NewMenu } from '../types'
 
 interface MenuFormProps {
@@ -18,19 +21,40 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
   const [price, setPrice] = useState(initial ? String(initial.price) : '')
   const [available, setAvailable] = useState(initial?.available ?? true)
   const [servingOptions, setServingOptions] = useState<string[]>(initial?.serving_options ?? [])
-  const [photo, setPhoto] = useState<string | null>(() => (initial ? menuImageFor(initial) : null))
+  const [photoPath, setPhotoPath] = useState<string | null>(initial?.photo_path ?? null)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(() => (initial ? menuImageFor(initial) : null))
+  const [photoBusy, setPhotoBusy] = useState(false)
   const [error, setError] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
 
-  function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
+  const defaultPhoto = initial ? defaultMenuImageFor(initial) : null
+
+  async function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => setPhoto(String(reader.result))
-    reader.readAsDataURL(file)
+    setPhotoBusy(true)
+    setError('')
+    try {
+      const encoded = await compressFileToJpeg(file, 640, 0.85)
+      const savedPath = await savePhoto(encoded.base64, `menu_${Date.now()}`)
+      setPhotoPath(savedPath)
+      setPhotoPreview(encoded.dataUrl)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setPhotoBusy(false)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  function clearCustomPhoto() {
+    setPhotoPath(null)
+    setPhotoPreview(defaultPhoto)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (photoBusy) return
     const numericPrice = Number(price)
     if (!name.trim()) return setError('Nama menu wajib diisi')
     if (!categoryId) return setError('Pilih kategori terlebih dahulu')
@@ -42,6 +66,7 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
       price: Math.round(numericPrice),
       available,
       serving_options: servingOptions,
+      photo_path: photoPath,
     })
   }
 
@@ -89,7 +114,7 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
               </select>
             </Field>
             {categories.find((category) => category.id === categoryId)?.name === 'Minuman' ? (
-              <Field label="Pilihan penyajian">
+              <Field label="Opsi penyajian">
                 <div className="serving-options">
                   {(['Panas', 'Dingin'] as const).map((option) => (
                     <label key={option} className="serving-option">
@@ -105,7 +130,6 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
                     </label>
                   ))}
                 </div>
-                <p className="help-text muted">Centang penyajian yang boleh dipilih kasir saat memesan menu ini.</p>
               </Field>
             ) : null}
           </Card>
@@ -113,15 +137,46 @@ export function MenuForm({ initial, categories, busy, onSave, onCancel }: MenuFo
           <Card className="form-card soft">
             <Field label="Foto menu">
               <label className="photo-drop">
-                {photo ? <img src={photo} alt="Pratinjau foto menu" /> : (
-                  <span className="muted"><Icon name="camera" size={18} /> Pilih foto menu</span>
+                {photoPreview ? <img src={photoPreview} alt="Pratinjau foto menu" /> : (
+                  <span className="muted"><Icon name="image" size={18} /> Pilih foto menu</span>
                 )}
-                <input type="file" accept="image/*" className="visually-hidden" onChange={handlePhoto} aria-label="Pilih foto menu" />
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="visually-hidden"
+                  onChange={(event) => void handlePhoto(event)}
+                  disabled={photoBusy || busy}
+                  aria-label="Pilih foto menu"
+                />
               </label>
+              <div className="photo-actions">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon="image"
+                  onClick={() => fileRef.current?.click()}
+                  disabled={photoBusy || busy}
+                  loading={photoBusy}
+                >
+                  {photoPreview ? 'Ganti foto' : 'Pilih foto'}
+                </Button>
+                {photoPath ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon="trash"
+                    onClick={clearCustomPhoto}
+                    disabled={photoBusy || busy}
+                  >
+                    {defaultPhoto ? 'Reset foto' : 'Hapus'}
+                  </Button>
+                ) : null}
+              </div>
             </Field>
             <div className="form-actions">
               <Button variant="secondary" onClick={onCancel}>Batal</Button>
-              <Button type="submit" loading={busy}>{initial ? 'Simpan perubahan' : 'Simpan menu'}</Button>
+              <Button type="submit" loading={busy || photoBusy}>Simpan</Button>
             </div>
           </Card>
 

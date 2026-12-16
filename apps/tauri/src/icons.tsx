@@ -6,7 +6,7 @@ export type IconName =
   | 'plus' | 'minus' | 'trash' | 'edit' | 'search' | 'check' | 'printer'
   | 'calendar' | 'camera' | 'x' | 'logout' | 'arrowRight' | 'clock'
   | 'wallet' | 'qr' | 'info' | 'chevronDown' | 'user' | 'store'
-  | 'refresh' | 'database' | 'shield'
+  | 'refresh' | 'database' | 'shield' | 'image'
 
 const paths: Record<IconName, ReactNode> = {
   home: (
@@ -164,6 +164,13 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3 4.5 6v6c0 4.8 3.2 8.2 7.5 9 4.3-.8 7.5-4.2 7.5-9V6z" />
       <path d="m9 12 2.2 2.2L15.5 10" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="2" />
+      <circle cx="8.5" cy="9.5" r="1.4" />
+      <path d="m21 15.5-4.5-4.5L7 20" />
     </>
   ),
 }

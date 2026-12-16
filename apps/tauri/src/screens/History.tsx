@@ -27,8 +27,8 @@ export function History({ transactions, loading, onDetail }: HistoryProps) {
   return (
     <div className="screen">
       <PageHeader
-        title="Riwayat transaksi"
-        subtitle={`${transactions.length} transaksi lunas pada ${dateLong(`${today}T00:00:00`)}`}
+        title="Riwayat"
+        subtitle={todayOnly ? dateLong(`${today}T00:00:00`) : undefined}
         actions={
           <Button variant="secondary" size="sm" icon="calendar" onClick={() => setTodayOnly((value) => !value)}>
             {todayOnly ? 'Semua tanggal' : 'Hari ini'}
@@ -54,7 +54,7 @@ export function History({ transactions, loading, onDetail }: HistoryProps) {
         {loading ? (
           <div className="loading-row">Memuat riwayat...</div>
         ) : visible.length === 0 ? (
-          <EmptyState icon="receipt" title="Belum ada transaksi" description="Transaksi yang lunas akan tampil di sini." />
+          <EmptyState icon="receipt" title="Belum ada transaksi" />
         ) : (
           <div className="responsive-table">
             <div className="rt-head rt-row">

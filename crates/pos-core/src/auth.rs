@@ -26,10 +26,9 @@ pub(crate) fn verify_password(password: &str, stored_hash: &str) -> bool {
     }
 }
 
-/// Owner-only gate. The contract requires every owner-only operation to
-/// reject a caller whose role string is `kasir` with `Error::Forbidden`.
+/// Owner-only gate. Only callers with role `"owner"` are allowed.
 pub(crate) fn require_owner(actor: &str) -> Result<()> {
-    if actor.trim().eq_ignore_ascii_case("kasir") {
+    if !actor.trim().eq_ignore_ascii_case("owner") {
         return Err(Error::Forbidden);
     }
     Ok(())

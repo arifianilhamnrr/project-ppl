@@ -28,7 +28,6 @@ export function Login({ onLogin, busy }: LoginProps) {
       <form className="login-card" onSubmit={handleSubmit} noValidate>
         <div className="login-mark"><Icon name="home" size={24} /></div>
         <h1 className="login-title">Angkringan Hiphop</h1>
-        <p className="login-subtitle">Sistem manajemen pemesanan dan penjualan</p>
 
         <Field label="Username">
           <input
@@ -37,7 +36,7 @@ export function Login({ onLogin, busy }: LoginProps) {
             autoComplete="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
-            placeholder="Masukkan username"
+            placeholder="Username"
             aria-invalid={Boolean(error) && !username.trim()}
           />
         </Field>
@@ -48,7 +47,7 @@ export function Login({ onLogin, busy }: LoginProps) {
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Masukkan kata sandi"
+            placeholder="Kata sandi"
             aria-invalid={Boolean(error) && !password}
           />
         </Field>
@@ -57,7 +56,7 @@ export function Login({ onLogin, busy }: LoginProps) {
 
         {isBrowserFallback() ? (
           <p className="login-hint">
-            Mode browser — akun demo: <code>owner</code> / <code>owner123</code> atau <code>kasir</code> / <code>kasir123</code>
+            Demo: <code>owner</code>/<code>owner123</code> · <code>kasir</code>/<code>kasir123</code>
           </p>
         ) : null}
       </form>

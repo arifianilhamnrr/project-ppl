@@ -30,7 +30,7 @@ interface CartBodyProps {
 
 function CartBody({ order, busy, onChangeQty, onRemove, onCheckout }: CartBodyProps) {
   if (!order || order.items.length === 0) {
-    return <EmptyState icon="cart" title="Keranjang kosong" description="Pilih menu untuk memulai pesanan." />
+    return <EmptyState icon="cart" title="Keranjang kosong" />
   }
   return (
     <>
@@ -69,7 +69,7 @@ function CartBody({ order, busy, onChangeQty, onRemove, onCheckout }: CartBodyPr
         <span>Total</span>
         <strong>{rupiah(order.total)}</strong>
       </div>
-      <Button block icon="arrowRight" onClick={onCheckout} disabled={busy}>Pilih pembayaran</Button>
+      <Button block icon="arrowRight" onClick={onCheckout} disabled={busy}>Bayar</Button>
     </>
   )
 }
@@ -129,7 +129,7 @@ export function Pos({
           </div>
 
           {visibleMenu.length === 0 ? (
-            <EmptyState icon="search" title="Menu tidak ditemukan" description="Coba kata kunci atau kategori lain." />
+            <EmptyState icon="search" title="Menu tidak ditemukan" />
           ) : (
             <div className="menu-grid">
               {visibleMenu.map((item: MenuItem) => {
@@ -209,7 +209,7 @@ export function Pos({
             disabled={busy}
             aria-label="Lihat detail pesanan"
           >
-            <span className="muted">{itemCount} item · Lihat detail</span>
+            <span className="muted">{itemCount} item</span>
             <strong>{rupiah(total)}</strong>
           </button>
           <div className="mobile-cart-actions">
@@ -229,9 +229,8 @@ export function Pos({
       ) : null}
 
       {servingPrompt ? (
-        <Modal title={`Penyajian ${servingPrompt.name}`} onClose={() => setServingPrompt(null)}>
+        <Modal title={servingPrompt.name} onClose={() => setServingPrompt(null)}>
           <div className="serving-prompt">
-            <p className="muted">Pilih penyajian dan jumlah untuk menu ini.</p>
             <div className="serving-options">
               {servingPrompt.serving_options.map((option) => (
                 <button
@@ -262,7 +261,7 @@ export function Pos({
                   setServingPrompt(null)
                 }}
               >
-                Tambah ke pesanan
+                Tambah
               </Button>
             </div>
           </div>

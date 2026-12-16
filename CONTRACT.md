@@ -28,11 +28,13 @@ NewUser      { name: String, username: String, password: String, role: Role, act
 Category     { id: i64, name: String, sort_order: i64 }
 
 MenuItem     { id: i64, category_id: i64, category_name: String,
-               name: String, code: String, price: i64, available: bool }
-NewMenu      { category_id: i64, name: String, price: i64, available: bool }
+               name: String, code: String, price: i64, available: bool,
+               serving_options: Vec<String>, photo_path: Option<String> }
+NewMenu      { category_id: i64, name: String, price: i64, available: bool,
+               serving_options: Vec<String>, photo_path: Option<String> }
 
 OrderItem    { menu_id: i64, name: String, category_name: String,
-               unit_price: i64, qty: i64, subtotal: i64 }
+               unit_price: i64, qty: i64, subtotal: i64, serving: Option<String> }
 OrderDetail  { id: i64, items: Vec<OrderItem>, total: i64, item_count: i64 }
 
 PaymentMethod = "tunai" | "qris"
@@ -138,8 +140,8 @@ update_settings(role, settings) -> Settings
 receipt_bytes(transaction_id) -> Vec<u8>
 print_receipt(transaction_id, settings) -> String   // kirim byte ke printer
 save_photo(base64_data, name) -> String
-backup_db(dest) -> ()
-restore_db(src) -> ()
+backup_db(role, dest) -> ()
+restore_db(role, src) -> ()
 db_path() -> String
 ```
 

@@ -25,13 +25,14 @@ CREATE TABLE IF NOT EXISTS categories (
 );
 
 CREATE TABLE IF NOT EXISTS menu (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id INTEGER NOT NULL,
-    name        TEXT NOT NULL,
-    code        TEXT NOT NULL,
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id     INTEGER NOT NULL,
+    name            TEXT NOT NULL,
+    code            TEXT NOT NULL,
     price           INTEGER NOT NULL,
     available       INTEGER NOT NULL DEFAULT 1,
-    serving_options TEXT NOT NULL DEFAULT '[]'
+    serving_options TEXT NOT NULL DEFAULT '[]',
+    photo_path      TEXT
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -144,6 +145,9 @@ pub(crate) fn open_connection(path: &Path) -> Result<Connection> {
         conn.execute_batch(
             "ALTER TABLE menu ADD COLUMN serving_options TEXT NOT NULL DEFAULT '[]';",
         )?;
+    }
+    if !menu_columns.iter().any(|c| c == "photo_path") {
+        conn.execute_batch("ALTER TABLE menu ADD COLUMN photo_path TEXT;")?;
     }
     seed(&conn)?;
     Ok(conn)

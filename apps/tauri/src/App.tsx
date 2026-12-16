@@ -296,8 +296,19 @@ export default function App() {
     if (!auth) return
     setBusy(true)
     try {
-      if (editingUser) await api.updateUser(auth.role, editingUser.id, input)
-      else await api.createUser(auth.role, input)
+      const saved = editingUser
+        ? await api.updateUser(auth.role, editingUser.id, input)
+        : await api.createUser(auth.role, input)
+      if (editingUser && editingUser.id === auth.id) {
+        const updatedAuth: AuthUser = {
+          id: saved.id,
+          name: saved.name,
+          username: saved.username,
+          role: saved.role,
+        }
+        localStorage.setItem(AUTH_KEY, JSON.stringify(updatedAuth))
+        setAuth(updatedAuth)
+      }
       notify('Akun berhasil disimpan', 'success')
       setUsers(await api.listUsers(auth.role))
       setEditingUser(null)
@@ -334,9 +345,10 @@ export default function App() {
   }
 
   async function backup(dest: string) {
+    if (!auth) return
     setBusy(true)
     try {
-      await api.backupDb(dest)
+      await api.backupDb(dest, auth.role)
       notify(`Backup tersimpan: ${dest}`, 'success')
     } catch (error) {
       notify(errorMessage(error), 'error')
@@ -349,7 +361,7 @@ export default function App() {
     if (!auth) return
     setBusy(true)
     try {
-      await api.restoreDb(src)
+      await api.restoreDb(src, auth.role)
       const [cats, items, st, userList] = await Promise.all([
         api.listCategories(), api.listMenu(), api.getSettings(), api.listUsers(auth.role),
       ])
@@ -560,13 +572,25 @@ export default function App() {
           {detail.items.length ? (
             <div className="detail-items">
               {detail.items.map((item) => (
-                <div key={item.menu_id}>
-                  <span><strong>{item.name}</strong><small>{item.qty} x {rupiah(item.unit_price)}</small></span>
+                <div key={`${item.menu_id}-${item.serving ?? ''}`}>
+                  <span>
+                    <strong>{item.name}{item.serving ? ` (${item.serving})` : ''}</strong>
+                    <small>{item.qty} x {rupiah(item.unit_price)}</small>
+                  </span>
                   <strong>{rupiah(item.subtotal)}</strong>
                 </div>
               ))}
             </div>
           ) : <EmptyState icon="receipt" title="Tidak ada item" />}
+          {(() => {
+            const proofSrc = api.resolvePhotoSrc(detail.transaction.photo_path)
+            return proofSrc ? (
+              <div className="detail-photo">
+                <h3 className="section-title detail-items-title">Bukti pembayaran</h3>
+                <img src={proofSrc} alt={`Bukti pembayaran ${detail.transaction.code}`} />
+              </div>
+            ) : null
+          })()}
         </Modal>
       ) : null}
 

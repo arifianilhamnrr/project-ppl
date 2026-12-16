@@ -1,3 +1,4 @@
+import { resolvePhotoSrc } from './api'
 import esTehManis from './assets/menu/es-teh-manis.jpg'
 import kopiSusu from './assets/menu/kopi-susu.jpg'
 import nasiBakarAyam from './assets/menu/nasi-bakar-ayam.jpg'
@@ -21,7 +22,7 @@ const BY_CODE: Record<string, string> = {
   'MN-003': kopiSusu,
 }
 
-export function menuImageFor(item: Pick<MenuItem, 'code' | 'name'>): string | null {
+export function defaultMenuImageFor(item: Pick<MenuItem, 'code' | 'name'>): string | null {
   const byCode = BY_CODE[item.code]
   if (byCode) return byCode
 
@@ -36,4 +37,10 @@ export function menuImageFor(item: Pick<MenuItem, 'code' | 'name'>): string | nu
   if (name.includes('teh')) return esTehManis
   if (name.includes('kopi')) return kopiSusu
   return null
+}
+
+export function menuImageFor(item: Pick<MenuItem, 'code' | 'name' | 'photo_path'>): string | null {
+  const custom = resolvePhotoSrc(item.photo_path)
+  if (custom) return custom
+  return defaultMenuImageFor(item)
 }

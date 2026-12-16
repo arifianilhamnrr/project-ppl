@@ -11,8 +11,9 @@ Status: **Fase 0–3 selesai dan terverifikasi**. Lihat `PLAN.md` di folder indu
 | Core Rust | `cargo test -p pos-core` | 12 test lulus, clippy/fmt bersih |
 | UI web | `npm run build` | sukses (CSS 25,8 kB, JS 295,8 kB / gzip 88 kB) |
 | macOS | `target/release/bundle/macos/Angkringan Hiphop POS.app` | 4,77 MB |
-| macOS | `target/release/bundle/dmg/Angkringan Hiphop POS_0.1.0_x64.dmg` | 2,38 MB |
-| Android | `apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-debug.apk` | 23 MB, sudah di-sign debug (siap install) |
+| macOS | `target/release/bundle/dmg/Angkringan Hiphop POS_0.3.0_x64.dmg` | installer desktop |
+| Windows | `.github/workflows/build-windows.yml` | NSIS (`.exe`) & MSI (`.msi`) |
+| Android (64-bit & 32-bit) | `.github/workflows/build-android.yml` & `npm run build:android` | APK terpisah `arm64-v8a` (64-bit) & `armeabi-v7a` (32-bit), tanpa universal |
 | iOS | `apps/tauri/src-tauri/gen/apple/angkringan-pos.xcodeproj` | project di-generate; buka di Xcode untuk Simulator |
 
 Catatan iOS: `tauri ios build` gagal saat archive karena `xcodebuild` memilih SDK `iphoneos` dan `ARCHS` kosong pada mesin ini. Untuk **testing tampilan**, jalankan target Simulator lewat Xcode, atau buka preview browser pada lebar 375 px — UI sudah diverifikasi di kedua mode.Distribusi App Store/TestFlight memerlukan Apple Developer Program & signing.
@@ -29,9 +30,11 @@ apps/tauri/
 ## Cara jalankan (setelah build selesai)
 
 ```sh
-cd angkringan-pos
-cargo test -p pos-core                 # test logika bisnis
-cd apps/tauri && npm install && npm run tauri dev   # desktop
+cargo test -p pos-core                           # test logika bisnis
+cd apps/tauri && npm install && npm run tauri dev # desktop
+cd apps/tauri && npm run build:android           # APK 64-bit & 32-bit terpisah (tanpa universal)
+cd apps/tauri && npm run build:android:64        # hanya APK 64-bit (arm64-v8a)
+cd apps/tauri && npm run build:android:32        # hanya APK 32-bit (armeabi-v7a)
 ```
 
 Frontend juga bisa dibuka di browser biasa (`npm run build && npm run preview`) — memakai fallback localStorage, tanpa Rust/Tauri.

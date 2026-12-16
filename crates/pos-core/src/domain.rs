@@ -123,6 +123,9 @@ pub struct MenuItem {
     pub available: bool,
     /// Opsi penyajian yang diaktifkan owner, mis. ["Panas", "Dingin"].
     pub serving_options: Vec<String>,
+    /// Path foto kustom menu (opsional). `None` memakai gambar bawaan.
+    #[serde(default)]
+    pub photo_path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -131,7 +134,10 @@ pub struct NewMenu {
     pub name: String,
     pub price: i64,
     pub available: bool,
+    #[serde(default)]
     pub serving_options: Vec<String>,
+    #[serde(default)]
+    pub photo_path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

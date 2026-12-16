@@ -1,0 +1,177 @@
+name: Build Android APK (64-bit & 32-bit)
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Arsitektur APK Android (tanpa universal)"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - 64bit
+          - 32bit
+      release_tag:
+        description: "Tag GitHub Release tujuan (opsional, mis. v0.2.3)"
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/tauri/package-lock.json
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Configure Android NDK & accept licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          NDK_DIR=$(find "$ANDROID_HOME/ndk" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "$NDK_DIR" ]; then
+            sdkmanager "ndk;27.2.12479018"
+            NDK_DIR="$ANDROID_HOME/ndk/27.2.12479018"
+          fi
+          echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Setup Rust stable toolchain & Android targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install frontend dependencies
+        run: npm --prefix apps/tauri ci
+
+      - name: Build split Android APKs (no universal)
+        env:
+          ARCH_CHOICE: ${{ inputs.arch || 'both' }}
+        run: |
+          if [ "$ARCH_CHOICE" = "64bit" ]; then
+            npm --prefix apps/tauri run build:android:64
+          elif [ "$ARCH_CHOICE" = "32bit" ]; then
+            npm --prefix apps/tauri run build:android:32
+          else
+            npm --prefix apps/tauri run build:android
+          fi
+
+      - name: Sign & stage 64-bit and 32-bit APKs
+        id: stage
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          VER=$(node -p "require('./apps/tauri/package.json').version")
+          mkdir -p release-assets
+
+          BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
+            KS_PATH="/tmp/release.keystore"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$ANDROID_KEY_ALIAS"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          else
+            KS_PATH="/tmp/debug.keystore"
+            KS_PASS="android"
+            KEY_ALIAS="androiddebugkey"
+            KEY_PASS="android"
+            keytool -genkeypair -v -keystore "$KS_PATH" \
+              -storepass "$KS_PASS" -alias "$KEY_ALIAS" -keypass "$KEY_PASS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Angkringan Hiphop POS,O=Angkringan Hiphop,C=ID"
+          fi
+
+          sign_apk() {
+            local src="$1"
+            local out="$2"
+            local aligned="/tmp/$(basename "$out").aligned.apk"
+            "$ZIPALIGN" -f -p 4 "$src" "$aligned"
+            "$APKSIGNER" sign \
+              --ks "$KS_PATH" \
+              --ks-pass "pass:$KS_PASS" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "pass:$KEY_PASS" \
+              --out "$out" \
+              "$aligned"
+            rm -f "$aligned"
+          }
+
+          APK_ROOT="apps/tauri/src-tauri/gen/android/app/build/outputs/apk"
+
+          if [ -d "$APK_ROOT/arm64/release" ]; then
+            SRC64=$(find "$APK_ROOT/arm64/release" -name "*.apk" | head -n 1)
+            if [ -n "$SRC64" ]; then
+              sign_apk "$SRC64" "release-assets/Angkringan-Hiphop-POS_${VER}_Android_arm64-v8a-64bit.apk"
+            fi
+          fi
+
+          if [ -d "$APK_ROOT/arm/release" ]; then
+            SRC32=$(find "$APK_ROOT/arm/release" -name "*.apk" | head -n 1)
+            if [ -n "$SRC32" ]; then
+              sign_apk "$SRC32" "release-assets/Angkringan-Hiphop-POS_${VER}_Android_armeabi-v7a-32bit.apk"
+            fi
+          fi
+
+          if [ -z "$(ls -A release-assets/*.apk 2>/dev/null || true)" ]; then
+            echo "Tidak ada APK 64-bit/32-bit yang dihasilkan." >&2
+            exit 1
+          fi
+
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          ls -lh release-assets
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apks-${{ steps.stage.outputs.version }}
+          path: release-assets/*.apk
+
+      - name: Attach APKs to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ] && [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          fi
+          if [ -z "$TAG" ]; then
+            echo "Tidak ada release_tag; hanya upload artifact workflow."
+            exit 0
+          fi
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            echo "GitHub Release $TAG belum ditemukan; upload dilewati."
+            exit 0
+          fi
+          gh release upload "$TAG" release-assets/*.apk --clobber

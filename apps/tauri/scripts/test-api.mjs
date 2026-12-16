@@ -36,14 +36,33 @@ const currentSettings = await api.getSettings()
 await rejects(() => api.updateSettings('kasir', currentSettings))
 ok('TC-14', 'kasir ditolak saat memanggil listUsers/createMenu/updateSettings pada fallback')
 
-// TC-15 — CRUD owner di browser
-const created = await api.createMenu('owner', { category_id: 2, name: 'Sate Kambing', price: 12000, available: true })
-const updated = await api.updateMenu('owner', created.id, { category_id: 2, name: 'Sate Kambing', price: 15000, available: false })
+// TC-15 — CRUD owner di browser (termasuk foto menu & edit profil tanpa ganti password)
+const menuPhoto = await api.savePhoto('data:image/jpeg;base64,/9j/4AAQSkZJRg==', 'menu-sate')
+const created = await api.createMenu('owner', {
+  category_id: 2, name: 'Sate Kambing', price: 12000, available: true, photo_path: menuPhoto,
+})
+assert.equal(created.photo_path, menuPhoto)
+assert.ok(api.resolvePhotoSrc(created.photo_path)?.startsWith('data:image/jpeg;base64,'))
+const updated = await api.updateMenu('owner', created.id, {
+  category_id: 2, name: 'Sate Kambing', price: 15000, available: false, photo_path: null,
+})
 assert.equal(updated.price, 15000)
 assert.equal(updated.available, false)
+assert.equal(updated.photo_path, null)
 await api.deleteMenu('owner', created.id)
+
+const kasir2 = await api.createUser('owner', {
+  name: 'Kasir Dua', username: 'kasir2', password: 'pw1', role: 'kasir', active: true,
+})
+const editedUser = await api.updateUser('owner', kasir2.id, {
+  name: 'Kasir Dua Edit', username: 'kasir2', password: '', role: 'kasir', active: true,
+})
+assert.equal(editedUser.name, 'Kasir Dua Edit')
+assert.equal((await api.login('kasir2', 'pw1')).id, kasir2.id)
+await api.deleteUser('owner', kasir2.id)
+
 await rejects(() => api.createUser('owner', { name: 'Duplikat', username: 'kasir', password: 'x', role: 'kasir', active: true }))
-ok('TC-15', 'owner CRUD menu berhasil; username duplikat ditolak')
+ok('TC-15', 'owner CRUD menu (foto kustom) & edit akun tanpa ganti password berhasil; username duplikat ditolak')
 
 // TC-16 — POS + bayar tunai
 await api.login('kasir', 'kasir123')

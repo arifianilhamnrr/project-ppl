@@ -41,6 +41,7 @@ export interface MenuItem {
   price: number
   available: boolean
   serving_options: string[]
+  photo_path?: string | null
 }
 
 export interface NewMenu {
@@ -49,6 +50,7 @@ export interface NewMenu {
   price: number
   available: boolean
   serving_options: string[]
+  photo_path?: string | null
 }
 
 export interface OrderItem {

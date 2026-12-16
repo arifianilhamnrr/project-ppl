@@ -24,9 +24,10 @@ const EMPTY_SETTINGS: Settings = {
 }
 
 export function SettingsScreen({ settings, role, busy, onSave, onBackup, onRestore, onTestPrint }: SettingsProps) {
+  const defaultBackupFile = isBrowserFallback() ? 'backup-angkringan.json' : 'backup-angkringan.db'
   const [draft, setDraft] = useState<Settings>(settings ?? EMPTY_SETTINGS)
-  const [backupDest, setBackupDest] = useState('backup-angkringan.json')
-  const [restoreSrc, setRestoreSrc] = useState('backup-angkringan.json')
+  const [backupDest, setBackupDest] = useState(defaultBackupFile)
+  const [restoreSrc, setRestoreSrc] = useState(defaultBackupFile)
   const [path, setPath] = useState('')
   const isOwner = role === 'owner'
 
@@ -60,7 +61,6 @@ export function SettingsScreen({ settings, role, busy, onSave, onBackup, onResto
     <div className="screen">
       <PageHeader
         title="Pengaturan"
-        subtitle="Printer struk, identitas toko, dan cadangan data"
         actions={isBrowserFallback() ? <Chip tone="accent">Mode browser</Chip> : undefined}
       />
 
@@ -70,7 +70,6 @@ export function SettingsScreen({ settings, role, busy, onSave, onBackup, onResto
             <span className="settings-icon"><Icon name="printer" size={19} /></span>
             <div>
               <h2 className="section-title">Printer struk</h2>
-              <p className="muted">Pilih metode cetak setelah pembayaran lunas.</p>
             </div>
           </div>
           <Field label="Mode printer">
@@ -103,7 +102,6 @@ export function SettingsScreen({ settings, role, busy, onSave, onBackup, onResto
             <span className="settings-icon"><Icon name="store" size={19} /></span>
             <div>
               <h2 className="section-title">Identitas struk</h2>
-              <p className="muted">Nama toko dan pesan di bawah struk.</p>
             </div>
           </div>
           <Field label="Nama toko">
@@ -113,10 +111,8 @@ export function SettingsScreen({ settings, role, busy, onSave, onBackup, onResto
             <input className="input" value={draft.receipt_footer} onChange={(event) => update('receipt_footer', event.target.value)} disabled={!isOwner} />
           </Field>
           {isOwner ? (
-            <Button type="submit" loading={busy}>Simpan pengaturan</Button>
-          ) : (
-            <p className="help-text muted">Hanya owner yang dapat mengubah pengaturan.</p>
-          )}
+            <Button type="submit" loading={busy}>Simpan</Button>
+          ) : null}
         </Card>
 
         <Card className="settings-card">
@@ -124,30 +120,25 @@ export function SettingsScreen({ settings, role, busy, onSave, onBackup, onResto
             <span className="settings-icon"><Icon name="database" size={19} /></span>
             <div>
               <h2 className="section-title">Cadangan data</h2>
-              <p className="muted">Lokasi database: <code>{path || 'memuat...'}</code></p>
+              <p className="muted"><code>{path || 'memuat...'}</code></p>
             </div>
           </div>
           <div className="backup-grid">
             <Card className="backup-card">
-              <strong>Backup database</strong>
-              <p className="muted">Simpan salinan data ke lokasi yang dipilih.</p>
+              <strong>Backup</strong>
               <input className="input" value={backupDest} onChange={(event) => setBackupDest(event.target.value)} placeholder="Nama file backup" aria-label="Lokasi backup" />
               <Button variant="secondary" size="sm" icon="database" onClick={() => onBackup(backupDest)} disabled={busy || !isOwner}>
                 Buat backup
               </Button>
             </Card>
             <Card className="backup-card">
-              <strong>Restore database</strong>
-              <p className="muted">Pulihkan data dari file backup sebelumnya.</p>
+              <strong>Restore</strong>
               <input className="input" value={restoreSrc} onChange={(event) => setRestoreSrc(event.target.value)} placeholder="Nama file backup" aria-label="Lokasi restore" />
               <Button variant="secondary" size="sm" icon="refresh" onClick={() => onRestore(restoreSrc)} disabled={busy || !isOwner}>
-                Pulihkan data
+                Pulihkan
               </Button>
             </Card>
           </div>
-          {isBrowserFallback() ? (
-            <p className="help-text muted">Di browser, backup disimpan pada localStorage dengan nama kunci di atas.</p>
-          ) : null}
         </Card>
       </form>
     </div>

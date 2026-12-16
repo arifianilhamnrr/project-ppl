@@ -379,13 +379,19 @@ fn save_photo(
 }
 
 #[tauri::command(rename_all = "snake_case")]
-fn backup_db(state: State<'_, AppState>, dest: String) -> CmdResult<()> {
+fn backup_db(state: State<'_, AppState>, role: String, dest: String) -> CmdResult<()> {
+    if !role.trim().eq_ignore_ascii_case("owner") {
+        return Err("akses ditolak: hanya owner yang diizinkan".to_string());
+    }
     let pos = lock_pos(&state)?;
     pos.backup_db(&dest).map_err(|e| e.to_string())
 }
 
 #[tauri::command(rename_all = "snake_case")]
-fn restore_db(state: State<'_, AppState>, src: String) -> CmdResult<()> {
+fn restore_db(state: State<'_, AppState>, role: String, src: String) -> CmdResult<()> {
+    if !role.trim().eq_ignore_ascii_case("owner") {
+        return Err("akses ditolak: hanya owner yang diizinkan".to_string());
+    }
     let pos = lock_pos(&state)?;
     pos.restore_db(&src).map_err(|e| e.to_string())
 }

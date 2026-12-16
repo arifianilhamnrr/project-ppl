@@ -12,7 +12,7 @@ interface ReportProps {
 }
 
 export function Report({ report, date, onDateChange, onPrint, loading, subtitle }: ReportProps) {
-  const label = subtitle ?? `Pembayaran lunas - ${dateLong(`${date}T00:00:00`)}`
+  const label = subtitle ?? dateLong(`${date}T00:00:00`)
 
   return (
     <div className="screen">
@@ -44,7 +44,7 @@ export function Report({ report, date, onDateChange, onPrint, loading, subtitle 
           <Card className="report-section">
             <h2 className="section-title">Penjualan per menu</h2>
             {report.top_items.length === 0 ? (
-              <EmptyState icon="receipt" title="Belum ada penjualan" description="Pilih tanggal lain atau mulai transaksi baru." />
+              <EmptyState icon="receipt" title="Belum ada penjualan" />
             ) : (
               <div className="responsive-table report-table">
                 <div className="rt-head rt-row">

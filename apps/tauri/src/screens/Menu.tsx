@@ -27,13 +27,12 @@ export function Menu({ menus, categories, loading, onAdd, onEdit, onDelete }: Me
     <div className="screen">
       <PageHeader
         title="Menu"
-        subtitle={`${availableCount} tersedia - ${soldOut.length} habis`}
         actions={<Button icon="plus" onClick={onAdd}>Tambah menu</Button>}
       />
 
       <Card className="info-strip">
         <div>
-          <span className="muted">Ketersediaan hari ini</span>
+          <span className="muted">Status</span>
           <div className="strip-values">
             <Chip tone="green">{availableCount} tersedia</Chip>
             <Chip tone="red">{soldOut.length} habis</Chip>
@@ -58,7 +57,7 @@ export function Menu({ menus, categories, loading, onAdd, onEdit, onDelete }: Me
         {loading ? (
           <div className="loading-row">Memuat menu...</div>
         ) : visible.length === 0 ? (
-          <EmptyState icon="grid" title="Menu tidak ditemukan" description="Tambah menu baru untuk mulai berjualan." />
+          <EmptyState icon="grid" title="Menu tidak ditemukan" />
         ) : (
           <div className="responsive-table menu-table">
             <div className="rt-head rt-row">

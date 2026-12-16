@@ -181,9 +181,11 @@ fn kasir_is_forbidden_for_owner_only_operations() {
         price: 9000,
         available: true,
         serving_options: vec![],
+        photo_path: None,
     };
 
     assert!(matches!(pos.list_users("kasir"), Err(Error::Forbidden)));
+    assert!(matches!(pos.list_users("guest"), Err(Error::Forbidden)));
     assert!(matches!(
         pos.create_user("kasir", new_user.clone()),
         Err(Error::Forbidden)
@@ -502,6 +504,29 @@ fn user_and_menu_crud_by_owner() {
         Err(Error::Conflict(_))
     ));
 
+    let updated_user = pos
+        .update_user(
+            "owner",
+            user.id,
+            NewUser {
+                name: "Kasir Dua Baru".into(),
+                username: "kasir2".into(),
+                password: String::new(),
+                role: Role::Kasir,
+                active: true,
+            },
+        )
+        .unwrap();
+    assert_eq!(updated_user.name, "Kasir Dua Baru");
+    assert_eq!(pos.login("kasir2", "rahasia123").unwrap().id, user.id);
+
+    // Owner terakhir tidak boleh dihapus atau dinonaktifkan.
+    let owner_id = user_id(&pos, "owner");
+    assert!(matches!(
+        pos.delete_user("owner", owner_id),
+        Err(Error::InvalidInput(_))
+    ));
+
     let menu = pos
         .create_menu(
             "owner",
@@ -511,11 +536,13 @@ fn user_and_menu_crud_by_owner() {
                 price: 12_000,
                 available: true,
                 serving_options: vec![],
+                photo_path: Some("/tmp/sate-kambing.jpg".into()),
             },
         )
         .unwrap();
     assert_eq!(menu.category_name, "Sate");
     assert_eq!(menu.code, "ST-004");
+    assert_eq!(menu.photo_path.as_deref(), Some("/tmp/sate-kambing.jpg"));
     let updated = pos
         .update_menu(
             "owner",
@@ -526,12 +553,17 @@ fn user_and_menu_crud_by_owner() {
                 price: 15_000,
                 available: false,
                 serving_options: vec![],
+                photo_path: Some("/tmp/sate-kambing-baru.jpg".into()),
             },
         )
         .unwrap();
     assert_eq!(updated.price, 15_000);
     assert!(!updated.available);
     assert_eq!(updated.code, menu.code);
+    assert_eq!(
+        updated.photo_path.as_deref(),
+        Some("/tmp/sate-kambing-baru.jpg")
+    );
     pos.delete_menu("owner", menu.id).unwrap();
     assert!(matches!(
         pos.delete_menu("owner", menu.id),

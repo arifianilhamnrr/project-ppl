@@ -23,8 +23,8 @@ export function Users({ users, loading, onAdd, onEdit, onDelete }: UsersProps) {
   return (
     <div className="screen">
       <PageHeader
-        title="Akun kasir"
-        subtitle={`${activeCount} aktif - ${users.length - activeCount} nonaktif`}
+        title="Akun"
+        subtitle={`${activeCount} aktif`}
         actions={<Button icon="plus" onClick={onAdd}>Tambah akun</Button>}
       />
 
@@ -67,28 +67,6 @@ export function Users({ users, loading, onAdd, onEdit, onDelete }: UsersProps) {
             ))}
           </div>
         )}
-      </Card>
-
-      <Card className="report-section access-card">
-        <h2 className="section-title">Hak akses role Kasir</h2>
-        <p className="muted">Semua akun berperan Kasir memperoleh akses operasional yang sama.</p>
-        <div className="access-grid">
-          <div>
-            <span className="access-icon"><Icon name="cart" size={18} /></span>
-            <strong>POS Kasir</strong>
-            <p>Mencatat pesanan dan pembayaran</p>
-          </div>
-          <div>
-            <span className="access-icon"><Icon name="receipt" size={18} /></span>
-            <strong>Riwayat</strong>
-            <p>Mencari dan mencetak ulang struk</p>
-          </div>
-          <div>
-            <span className="access-icon"><Icon name="chart" size={18} /></span>
-            <strong>Rekap harian</strong>
-            <p>Melihat transaksi lunas hari berjalan</p>
-          </div>
-        </div>
       </Card>
     </div>
   )

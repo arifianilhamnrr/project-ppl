@@ -1,14 +1,17 @@
 {
   "name": "angkringan-pos-ui",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "install:mac": "bash scripts/install-macos.sh"
+    "install:mac": "bash scripts/install-macos.sh",
+    "build:android": "tauri android build --apk --split-per-abi --target aarch64 --target armv7",
+    "build:android:64": "tauri android build --apk --split-per-abi --target aarch64",
+    "build:android:32": "tauri android build --apk --split-per-abi --target armv7"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

@@ -115,6 +115,7 @@ fn tc03_role_enforcement() {
         price: 9000,
         available: true,
         serving_options: vec![],
+        photo_path: None,
     };
     assert!(matches!(pos.list_users("kasir"), Err(Error::Forbidden)));
     assert!(matches!(pos.create_user("kasir", user.clone()), Err(Error::Forbidden)));
@@ -143,14 +144,15 @@ fn tc04_owner_crud() {
 
     let m = pos.create_menu("owner", NewMenu {
         category_id: 2, name: "Sate Kambing".into(), price: 12_000, available: true,
-        serving_options: vec![],
+        serving_options: vec![], photo_path: None,
     }).unwrap();
     let changed = pos.update_menu("owner", m.id, NewMenu {
         category_id: 2, name: "Sate Kambing".into(), price: 15_000, available: false,
-        serving_options: vec![],
+        serving_options: vec![], photo_path: Some("photos/sate-kambing.jpg".into()),
     }).unwrap();
     assert_eq!(changed.price, 15_000);
     assert!(!changed.available);
+    assert_eq!(changed.photo_path.as_deref(), Some("photos/sate-kambing.jpg"));
     pos.delete_menu("owner", m.id).unwrap();
     ok("TC-04", "owner CRUD akun & menu berhasil; duplikat username ditolak (Conflict)");
 }
@@ -375,6 +377,7 @@ fn serving_option_for_drinks() {
                 price: item.price,
                 available: item.available,
                 serving_options: vec!["Panas".into()],
+                photo_path: item.photo_path.clone(),
             },
         )
         .unwrap();

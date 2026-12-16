@@ -21,7 +21,7 @@ export function Success({ transaction, paidAmount, changeAmount, items, settings
     transaction.created_at.replace('T', ' ').slice(0, 19),
     transaction.code,
     '------------------------------',
-    ...items.map((item) => `${item.name}  ${item.qty}x${item.unit_price} = ${item.subtotal}`),
+    ...items.map((item) => `${item.name}${item.serving ? ` (${item.serving})` : ''}  ${item.qty}x${item.unit_price} = ${item.subtotal}`),
     '------------------------------',
     `TOTAL       Rp${transaction.total}`,
     `METODE      ${transaction.method.toUpperCase()}`,
@@ -35,7 +35,7 @@ export function Success({ transaction, paidAmount, changeAmount, items, settings
 
   return (
     <div className="screen">
-      <PageHeader title="Pembayaran berhasil" subtitle="Transaksi tersimpan - Struk siap dicetak" />
+      <PageHeader title="Pembayaran berhasil" />
 
       <div className="success-layout">
         <Card className="success-card">
@@ -64,8 +64,7 @@ export function Success({ transaction, paidAmount, changeAmount, items, settings
 
         <Card className="receipt-card">
           <div className="receipt-head">
-            <strong>Struk 58 mm</strong>
-            <span className="muted">Pratinjau</span>
+            <strong>Struk</strong>
           </div>
           <pre className="receipt-paper">{receiptLines.join('\n')}</pre>
         </Card>

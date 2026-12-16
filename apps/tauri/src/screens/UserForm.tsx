@@ -21,7 +21,7 @@ export function UserForm({ initial, busy, onSave, onCancel }: UserFormProps) {
     event.preventDefault()
     if (!name.trim()) return setError('Nama wajib diisi')
     if (!username.trim()) return setError('Username wajib diisi')
-    if (!password) return setError('Kata sandi wajib diisi')
+    if (!initial && !password) return setError('Kata sandi wajib diisi')
     setError('')
     onSave({
       name: name.trim(),
@@ -48,8 +48,14 @@ export function UserForm({ initial, busy, onSave, onCancel }: UserFormProps) {
             <Field label="Username">
               <input className="input" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="Contoh: ahmad_kasir" />
             </Field>
-            <Field label="Kata sandi" hint={initial ? 'Isi kata sandi baru untuk akun ini.' : undefined}>
-              <input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan kata sandi" />
+            <Field label="Kata sandi" hint={initial ? 'Opsional' : undefined}>
+              <input
+                className="input"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={initial ? 'Kosongkan jika tidak diganti' : 'Kata sandi'}
+              />
             </Field>
             <div className="form-row">
               <Field label="Peran">
@@ -67,15 +73,10 @@ export function UserForm({ initial, busy, onSave, onCancel }: UserFormProps) {
             </div>
           </Card>
 
-          <Card className="form-card soft">
-            <p className="help-text muted">
-              Akun nonaktif tidak bisa masuk. Peran owner memiliki akses penuh termasuk pengaturan dan rekap penjualan.
-            </p>
-            <div className="form-actions">
-              <Button variant="secondary" onClick={onCancel}>Batal</Button>
-              <Button type="submit" loading={busy}>{initial ? 'Simpan perubahan' : 'Simpan akun'}</Button>
-            </div>
-          </Card>
+          <div className="form-actions">
+            <Button variant="secondary" onClick={onCancel}>Batal</Button>
+            <Button type="submit" loading={busy}>Simpan</Button>
+          </div>
 
           {error ? <p className="form-error" role="alert">{error}</p> : null}
         </div>

@@ -61,12 +61,13 @@ pub(crate) fn menu_item_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Me
             &row.get::<_, String>("serving_options").unwrap_or_else(|_| "[]".into()),
         )
         .unwrap_or_default(),
+        photo_path: row.get("photo_path")?,
     })
 }
 
 const MENU_SELECT: &str =
     "SELECT m.id, m.category_id, c.name AS category_name, m.name, m.code, m.price, m.available, \
-     m.serving_options FROM menu m JOIN categories c ON c.id = m.category_id";
+     m.serving_options, m.photo_path FROM menu m JOIN categories c ON c.id = m.category_id";
 
 pub(crate) fn menu_by_id(conn: &Connection, id: i64) -> Result<Option<MenuItem>> {
     let sql = format!("{MENU_SELECT} WHERE m.id = ?1");
@@ -75,17 +76,23 @@ pub(crate) fn menu_by_id(conn: &Connection, id: i64) -> Result<Option<MenuItem>>
         .map_err(Error::from)
 }
 
-fn validate_new_user(input: &NewUser) -> Result<()> {
+fn validate_user_input(input: &NewUser, require_password: bool) -> Result<()> {
     if input.name.trim().is_empty() {
         return Err(Error::InvalidInput("nama tidak boleh kosong".into()));
     }
     if input.username.trim().is_empty() {
         return Err(Error::InvalidInput("username tidak boleh kosong".into()));
     }
-    if input.password.is_empty() {
+    if require_password && input.password.is_empty() {
         return Err(Error::InvalidInput("kata sandi tidak boleh kosong".into()));
     }
     Ok(())
+}
+
+fn clean_photo_path(path: Option<&str>) -> Option<String> {
+    path.map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
 }
 
 fn validate_new_menu(conn: &Connection, input: &NewMenu) -> Result<String> {
@@ -191,7 +198,7 @@ impl super::Pos {
 
     pub fn create_user(&self, actor: &str, input: NewUser) -> Result<User> {
         require_owner(actor)?;
-        validate_new_user(&input)?;
+        validate_user_input(&input, true)?;
         let conn = self.lock()?;
         let username = input.username.trim().to_owned();
         let taken: bool = conn.query_row(
@@ -222,10 +229,21 @@ impl super::Pos {
 
     pub fn update_user(&self, actor: &str, id: i64, input: NewUser) -> Result<User> {
         require_owner(actor)?;
-        validate_new_user(&input)?;
+        validate_user_input(&input, false)?;
         let conn = self.lock()?;
-        if user_by_id(&conn, id)?.is_none() {
-            return Err(Error::NotFound(not_found("user", id)));
+        let existing =
+            user_by_id(&conn, id)?.ok_or_else(|| Error::NotFound(not_found("user", id)))?;
+        if existing.role == Role::Owner && (input.role != Role::Owner || !input.active) {
+            let other_active_owners: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM users WHERE role = 'owner' AND active = 1 AND id <> ?1",
+                params![id],
+                |row| row.get(0),
+            )?;
+            if other_active_owners == 0 {
+                return Err(Error::InvalidInput(
+                    "harus ada minimal satu akun owner aktif".into(),
+                ));
+            }
         }
         let username = input.username.trim().to_owned();
         let taken: i64 = conn.query_row(
@@ -238,29 +256,53 @@ impl super::Pos {
                 "username '{username}' sudah digunakan"
             )));
         }
-        let hash = hash_password(&input.password)?;
-        conn.execute(
-            "UPDATE users SET name = ?1, username = ?2, password_hash = ?3, role = ?4, \
-             active = ?5 WHERE id = ?6",
-            params![
-                input.name.trim(),
-                username,
-                hash,
-                input.role.as_str(),
-                input.active as i64,
-                id,
-            ],
-        )?;
+        if input.password.is_empty() {
+            conn.execute(
+                "UPDATE users SET name = ?1, username = ?2, role = ?3, active = ?4 WHERE id = ?5",
+                params![
+                    input.name.trim(),
+                    username,
+                    input.role.as_str(),
+                    input.active as i64,
+                    id,
+                ],
+            )?;
+        } else {
+            let hash = hash_password(&input.password)?;
+            conn.execute(
+                "UPDATE users SET name = ?1, username = ?2, password_hash = ?3, role = ?4, \
+                 active = ?5 WHERE id = ?6",
+                params![
+                    input.name.trim(),
+                    username,
+                    hash,
+                    input.role.as_str(),
+                    input.active as i64,
+                    id,
+                ],
+            )?;
+        }
         user_by_id(&conn, id)?.ok_or_else(|| Error::NotFound("user".into()))
     }
 
     pub fn delete_user(&self, actor: &str, id: i64) -> Result<()> {
         require_owner(actor)?;
         let conn = self.lock()?;
-        let changed = conn.execute("DELETE FROM users WHERE id = ?1", params![id])?;
-        if changed == 0 {
-            return Err(Error::NotFound(not_found("user", id)));
+        let existing =
+            user_by_id(&conn, id)?.ok_or_else(|| Error::NotFound(not_found("user", id)))?;
+        if existing.role == Role::Owner {
+            let owner_count: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM users WHERE role = 'owner'",
+                [],
+                |row| row.get(0),
+            )?;
+            if owner_count <= 1 {
+                return Err(Error::InvalidInput(
+                    "akun owner terakhir tidak bisa dihapus".into(),
+                ));
+            }
         }
+        conn.execute("DELETE FROM users WHERE id = ?1", params![id])?;
         Ok(())
     }
 
@@ -345,9 +387,10 @@ fn serving_options_json(options: &[String]) -> Result<String> {
         let category_name = validate_new_menu(&conn, &input)?;
         let code = next_menu_code(&conn, &category_name)?;
         let serving_options = Self::serving_options_json(&input.serving_options)?;
+        let photo_path = clean_photo_path(input.photo_path.as_deref());
         conn.execute(
-            "INSERT INTO menu (category_id, name, code, price, available, serving_options) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO menu (category_id, name, code, price, available, serving_options, photo_path) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
                 input.category_id,
                 input.name.trim(),
@@ -355,6 +398,7 @@ fn serving_options_json(options: &[String]) -> Result<String> {
                 input.price,
                 input.available as i64,
                 serving_options,
+                photo_path,
             ],
         )?;
         let id = conn.last_insert_rowid();
@@ -369,15 +413,17 @@ fn serving_options_json(options: &[String]) -> Result<String> {
             return Err(Error::NotFound(not_found("menu", id)));
         }
         let serving_options = Self::serving_options_json(&input.serving_options)?;
+        let photo_path = clean_photo_path(input.photo_path.as_deref());
         conn.execute(
             "UPDATE menu SET category_id = ?1, name = ?2, price = ?3, available = ?4, \
-             serving_options = ?5 WHERE id = ?6",
+             serving_options = ?5, photo_path = ?6 WHERE id = ?7",
             params![
                 input.category_id,
                 input.name.trim(),
                 input.price,
                 input.available as i64,
                 serving_options,
+                photo_path,
                 id,
             ],
         )?;

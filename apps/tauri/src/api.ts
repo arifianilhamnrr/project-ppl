@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core'
+import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import type {
   AuthUser,
   Category,
@@ -39,6 +39,31 @@ declare global {
 export function isBrowserFallback(): boolean {
   if (typeof window === 'undefined') return true
   return !('__TAURI_INTERNALS__' in window) && !('__TAURI__' in window)
+}
+
+export function resolvePhotoSrc(photoPath?: string | null): string | null {
+  const value = photoPath?.trim()
+  if (!value) return null
+  if (
+    value.startsWith('data:') ||
+    value.startsWith('http://') ||
+    value.startsWith('https://') ||
+    value.startsWith('blob:')
+  ) {
+    return value
+  }
+  if (value.startsWith('photo://')) {
+    const key = value.slice('photo://'.length)
+    return readState().photos[key] ?? null
+  }
+  if (!isBrowserFallback()) {
+    try {
+      return convertFileSrc(value)
+    } catch {
+      return null
+    }
+  }
+  return null
 }
 
 async function call<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -107,6 +132,7 @@ function seedState(): FallbackState {
       serving_options: ['Kopi Susu', 'Es Teh Manis', 'Wedang Jahe Susu'].includes(item.name)
         ? ['Panas', 'Dingin']
         : [],
+      photo_path: null,
     })),
     orders: {},
     next_order_id: 1,
@@ -192,6 +218,20 @@ function cleanServingOptions(value: unknown): string[] {
   return Array.from(new Set(options))
 }
 
+function cleanPhotoPath(value: unknown): string | null {
+  if (value == null) return null
+  const text = asText(value).trim()
+  return text ? text : null
+}
+
+function resolveKasirFilter(args: Record<string, unknown>): number {
+  const raw = args.kasir_id ?? args.kasirId
+  if (raw !== undefined && raw !== null && Number.isFinite(Number(raw))) {
+    return Number(raw)
+  }
+  return fallbackActorId
+}
+
 function recalc(order: OrderDetail): OrderDetail {
   const items = order.items.map((item) => ({
     ...item,
@@ -230,7 +270,7 @@ function receiptText(tx: Transaction, items: OrderItem[], settings: Settings): s
   lines.push(tx.code)
   lines.push('------------------------------')
   for (const item of items) {
-    lines.push(`${item.name}  ${item.qty}x${item.unit_price} = ${item.subtotal}`)
+    lines.push(`${item.name}${item.serving ? ` (${item.serving})` : ''}  ${item.qty}x${item.unit_price} = ${item.subtotal}`)
   }
   lines.push('------------------------------')
   lines.push(`TOTAL       Rp${tx.total}`)
@@ -246,10 +286,10 @@ function receiptText(tx: Transaction, items: OrderItem[], settings: Settings): s
   return lines.join('\n')
 }
 
-function buildReport(state: FallbackState, role: unknown, date: string): DailyReport {
+function buildReport(state: FallbackState, role: unknown, date: string, kasirId: number): DailyReport {
   const ownOnly = asText(role) === 'kasir'
   const transactions = state.transactions.filter(
-    (tx) => tx.created_at.startsWith(date) && (!ownOnly || tx.kasir_id === fallbackActorId),
+    (tx) => tx.created_at.startsWith(date) && (!ownOnly || tx.kasir_id === kasirId),
   )
   const ids = new Set(transactions.map((tx) => tx.id))
   const allItems = [...ids].flatMap((id) => state.transaction_items[String(id)] ?? [])
@@ -323,16 +363,24 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       const input = args.input as NewUser
       const user = state.users.find((candidate) => candidate.id === id)
       if (!user) fail('Akun tidak ditemukan')
+      const nextRole: Role = input.role === 'owner' ? 'owner' : 'kasir'
+      const nextActive = input.active !== false
+      if (user.role === 'owner' && (nextRole !== 'owner' || !nextActive)) {
+        const otherActiveOwners = state.users.filter(
+          (candidate) => candidate.id !== id && candidate.role === 'owner' && candidate.active,
+        ).length
+        if (otherActiveOwners === 0) fail('Harus ada minimal satu akun owner aktif')
+      }
       const username = requireInput(input?.username, 'Username').toLowerCase()
       if (state.users.some((candidate) => candidate.username === username && candidate.id !== id)) {
         fail('Username sudah digunakan')
       }
       user.name = requireInput(input?.name, 'Nama')
       user.username = username
-      user.role = input.role === 'owner' ? 'owner' : 'kasir'
-      user.active = input.active !== false
-      const password = asText(input?.password).trim()
-      if (password) state.passwords[String(id)] = password
+      user.role = nextRole
+      user.active = nextActive
+      const password = asText(input?.password)
+      if (password.length > 0) state.passwords[String(id)] = password
       persist(state)
       return copy(user) as T
     }
@@ -342,7 +390,10 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       const id = asNumber(args.id, 'ID akun')
       const index = state.users.findIndex((candidate) => candidate.id === id)
       if (index < 0) fail('Akun tidak ditemukan')
-      if (state.users[index].id === 1) fail('Akun owner utama tidak bisa dihapus')
+      if (state.users[index].role === 'owner') {
+        const ownerCount = state.users.filter((candidate) => candidate.role === 'owner').length
+        if (ownerCount <= 1) fail('Akun owner terakhir tidak bisa dihapus')
+      }
       state.users.splice(index, 1)
       delete state.passwords[String(id)]
       persist(state)
@@ -381,6 +432,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
         price,
         available: input?.available !== false,
         serving_options: cleanServingOptions(input?.serving_options),
+        photo_path: cleanPhotoPath(input?.photo_path),
       }
       state.menus.push(menu)
       persist(state)
@@ -403,6 +455,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
       menu.price = price
       menu.available = input?.available !== false
       menu.serving_options = cleanServingOptions(input?.serving_options)
+      menu.photo_path = cleanPhotoPath(input?.photo_path)
       persist(state)
       return copy(menu) as T
     }
@@ -580,8 +633,9 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
     case 'list_transactions': {
       const role = asText(args.role)
       const limit = asNumber(args.limit, 'Batas')
+      const kasirId = resolveKasirFilter(args)
       const list = state.transactions
-        .filter((tx) => role !== 'kasir' || tx.kasir_id === fallbackActorId)
+        .filter((tx) => role !== 'kasir' || tx.kasir_id === kasirId)
         .slice()
         .reverse()
         .slice(0, Math.max(0, limit))
@@ -601,7 +655,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
 
     case 'daily_report': {
       const date = asText(args.date) || todayString()
-      return buildReport(state, args.role, date) as T
+      return buildReport(state, args.role, date, resolveKasirFilter(args)) as T
     }
 
     case 'get_settings':
@@ -640,15 +694,17 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
     }
 
     case 'save_photo': {
-      const base64 = asText(args.base64_data ?? args.base64Data)
-      if (!base64) fail('Foto bukti kosong')
+      const raw = asText(args.base64_data ?? args.base64Data).trim()
+      if (!raw) fail('Foto bukti kosong')
+      const dataUrl = raw.startsWith('data:') ? raw : `data:image/jpeg;base64,${raw}`
       const name = asText(args.name).replace(/[^a-zA-Z0-9_-]/g, '_') || `bukti_${Date.now()}`
-      state.photos[name] = `data:image/jpeg;base64,${base64}`
+      state.photos[name] = dataUrl
       persist(state)
       return `photo://${name}` as T
     }
 
     case 'backup_db': {
+      if (args.role !== undefined) requireOwner(args.role)
       const dest = asText(args.dest)
       if (!dest) fail('Lokasi backup wajib diisi')
       localStorage.setItem(`${BACKUP_PREFIX}${dest}`, JSON.stringify(state))
@@ -656,6 +712,7 @@ async function fallbackCall<T>(command: string, args: Record<string, unknown>): 
     }
 
     case 'restore_db': {
+      if (args.role !== undefined) requireOwner(args.role)
       const src = asText(args.src)
       const raw = localStorage.getItem(`${BACKUP_PREFIX}${src}`)
       if (!raw) fail('File backup tidak ditemukan di browser')
@@ -841,12 +898,12 @@ export function savePhoto(base64Data: string, name: string): Promise<string> {
   return call<string>('save_photo', { base64_data: base64Data, base64Data, name })
 }
 
-export function backupDb(dest: string): Promise<void> {
-  return call<void>('backup_db', { dest })
+export function backupDb(dest: string, role: Role = 'owner'): Promise<void> {
+  return call<void>('backup_db', { role, dest })
 }
 
-export function restoreDb(src: string): Promise<void> {
-  return call<void>('restore_db', { src })
+export function restoreDb(src: string, role: Role = 'owner'): Promise<void> {
+  return call<void>('restore_db', { role, src })
 }
 
 export function dbPath(): Promise<string> {

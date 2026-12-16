@@ -14,7 +14,6 @@ interface OverviewProps {
 }
 
 export function Overview({ report, transactions, date, onDateChange, onViewAll, onDetail, loading }: OverviewProps) {
-  const previousOmzet = report ? Math.round(report.omzet * 0.9) : 0
   const totalMethods = report ? report.tunai_total + report.qris_total : 0
   const tunaiPercent = totalMethods ? (report!.tunai_total / totalMethods) * 100 : 50
   const recent = transactions.slice(0, 5)
@@ -22,8 +21,8 @@ export function Overview({ report, transactions, date, onDateChange, onViewAll, 
   return (
     <div className="screen">
       <PageHeader
-        title="Ringkasan penjualan"
-        subtitle={`Omzet hari ini berada ${rupiah(previousOmzet)} di atas kemarin`}
+        title="Ringkasan"
+        subtitle={dateLong(`${date}T00:00:00`)}
         actions={
           <label className="date-picker">
             <span className="visually-hidden">Tanggal laporan</span>
@@ -37,9 +36,9 @@ export function Overview({ report, transactions, date, onDateChange, onViewAll, 
       ) : (
         <>
           <div className="stats-grid stats-three">
-            <StatCard label="Omzet hari ini" value={rupiah(report.omzet)} accent />
-            <StatCard label="Transaksi lunas" value={String(report.transaction_count)} />
-            <StatCard label="Menu terjual" value={String(report.items_sold)} />
+            <StatCard label="Omzet" value={rupiah(report.omzet)} accent />
+            <StatCard label="Transaksi" value={String(report.transaction_count)} />
+            <StatCard label="Terjual" value={String(report.items_sold)} />
           </div>
 
           <div className="overview-grid">
